@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build": "node tools/build-check.mjs",
+    "build": "node tools/build-check.mjs && node tools/build-year.mjs",
     "verify": "node tools/public-projects.mjs verify"
   }
 }

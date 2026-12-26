@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore a year of Codex and Claude Code tokens. See when your usage peaked and how much came from cache. Read local logs offline and make a card to share.">
+<meta property="og:title" content="Your year in coding tokens · OpenToken">
+<meta property="og:description" content="How much came from cache? Check local Codex and Claude Code sessions, even offline.">
+<meta property="og:image" content="https://opentoken2.vercel.app/year.png">
+<meta property="og:image:alt" content="OpenToken’s year in coding tokens, for Codex and Claude Code.">
+<link rel="canonical" href="https://opentoken2.vercel.app/year">
+<link rel="icon" href="data:image/svg+xml;base64,__ICON__">
+<title>Your year in coding tokens · OpenToken</title>
+<style>
+/* @offline-year-style */
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://opentoken2.vercel.app"><img width="26" height="26" alt="" src="data:image/svg+xml;base64,__ICON__">opentoken</a>
+  <nav>
+    <a download="OpenToken Year.html" id="offline" href="/year.html">Save offline</a>
+    <a href="https://github.com/monterey-ai-labs/opentoken-usage" rel="noreferrer" target="_blank">Source ↗</a>
+  </nav>
+</header>
+<main>
+  <noscript>Enable JavaScript to read local logs and draw a card.</noscript>
+  <section id="received" hidden>
+    <div>
+      <p class="tag">SHARED CARD</p>
+      <h2>A year in coding tokens</h2>
+      <p>These figures come from the link. Anyone can edit them. They don’t count as verified OpenToken contributions.</p>
+      <p id="receivedText" class="fine"></p>
+      <button id="startMine" class="primary">Make my own</button>
+      <a class="jump" href="https://opentoken2.vercel.app/compare">Try a blind comparison →</a>
+    </div>
+    <canvas id="theirCard" role="img" aria-describedby="receivedText"></canvas>
+  </section>
+  <p id="badHash" role="alert" hidden>This link doesn’t contain a complete card. You can make a new one below.</p>
+  <section class="intro" id="picker">
+    <div>
+      <h1>Your year in<br> coding tokens</h1>
+      <p class="lead">See how many tokens Codex and Claude Code used, when you used them and how much came from cache.</p>
+      <div class="actions">
+        <label>
+          <span class="sr">Calendar year, UTC</span>
+          <select id="year" aria-label="Calendar year, UTC"><option>2026</option><option>2025</option></select>
+        </label>
+        <button id="chooseFolder" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2M5 20h13a2 2 0 0 0 2-1.5l2-7.5H7l-2 7a1.5 1.5 0 1 1-2 0"/></svg>Choose folder</button>
+        <button id="chooseFiles" class="ghost">Choose files</button>
+      </div>
+      <input type="file" accept=".jsonl" multiple id="files" hidden>
+      <input type="file" multiple webkitdirectory id="folder" hidden>
+      <p class="privacy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>
+        <span>Only .jsonl files are read. Nothing is uploaded.</span>
+      </p>
+    </div>
+    <div class="posterIntro">
+      <canvas aria-hidden="true" id="cover"></canvas>
+    </div>
+  </section>
+  <section id="find">
+    <div class="locate">
+      <div>
+        <h2>Where are my logs?</h2>
+        <p>Choose a sessions folder or specific .jsonl files on the computer you code on. You can combine both apps.</p>
+      </div>
+      <div class="paths">
+        <div><a href="https://github.com/openai/codex/blob/main/codex-rs/rollout/src/recorder.rs" target="_blank" rel="noreferrer">Codex ↗</a><code>~/.codex/sessions</code></div>
+        <div><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noreferrer">Claude Code ↗</a><code>~/.claude/projects</code></div>
+      </div>
+    </div>
+    <details>
+      <summary>How to choose a hidden folder</summary>
+      <p>On a Mac, press ⌘ Shift G in the picker and paste a path above. On Linux, press Ctrl H to show hidden folders. On Windows, open your user folder and look for .codex or .claude. Your log locations may differ.</p>
+      <p>The picker can say “Upload” when giving the page permission to read a folder. For extra assurance, save this page, disconnect and open the saved file. Choose only the log folder. Session logs may contain private code, conversations and keys. Keep them private.</p>
+    </details>
+  </section>
+  <section id="reading" hidden>
+    <div class="split">
+      <div>
+        <h2>Reading on this device</h2>
+        <p id="progressText" role="status"></p>
+      </div>
+      <button class="ghost" id="cancel">Cancel</button>
+    </div>
+    <progress id="progress" max="1" value="0"></progress>
+  </section>
+  <p id="notice" role="alert" hidden></p>
+  <section id="report" hidden>
+    <div class="split summary">
+      <div>
+        <p class="tag" id="localLabel"></p>
+        <h2 id="total" tabindex="-1"></h2>
+        <p id="quick"></p>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="moreFolder">Add folder</button>
+        <button class="ghost" id="moreFiles">Add files</button>
+        <button id="reset" class="clear">Clear</button>
+      </div>
+    </div>
+    <p id="quality" hidden></p>
+    <div class="chartGrid">
+      <section>
+        <h3>How the tokens were used</h3>
+        <div id="ratios" aria-hidden="true"></div>
+        <table id="breakdown">
+          <thead><tr><th>Category</th><th>Tokens</th><th>Share</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <section>
+        <h3 id="chartTitle">Usage by month</h3>
+        <div id="chart"></div>
+        <p id="readout" role="status"></p>
+      </section>
+    </div>
+    <details id="daily">
+      <summary>Daily totals and counting details</summary>
+      <p id="fileInfo"></p>
+      <p id="apps"></p>
+      <div class="tablewrap">
+        <table id="days">
+          <thead><tr><th>Date (UTC)</th><th>Tokens</th><th>Cache reads</th><th>Output</th><th>Calls</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+    <section id="share">
+      <canvas id="poster" role="img" aria-label="Card preview" aria-describedby="description"></canvas>
+      <div>
+        <h2>Make a card</h2>
+        <p>Share the mix of tokens without revealing your total.</p>
+        <label class="toggle"><input type="checkbox" id="include">Include token totals, active days and calls</label>
+        <p class="fine" id="scope"></p>
+        <p class="sr" id="description"></p>
+        <div class="actions">
+          <button class="primary" id="copy">Copy card link</button>
+          <button class="ghost" id="save">Save image</button>
+        </div>
+        <input aria-label="Card link" readonly id="manual" hidden>
+        <p class="fine" role="status" id="copied"></p>
+      </div>
+    </section>
+  </section>
+  <section class="next">
+    <a href="https://opentoken2.vercel.app/compare">
+      <strong>Can you spot the 98,155-token game? →</strong>
+      <span>Try two games made from the same request and vote before seeing the totals.</span>
+    </a>
+    <a href="https://opentoken2.vercel.app/start#bank-shot">
+      <strong>Use your next run on Tiny Golf →</strong>
+      <span>Choose a change, review the request and see how many tokens your version uses.</span>
+    </a>
+  </section>
+  <details id="method">
+    <summary>What gets counted?</summary>
+    <p>Only timestamped usage in the selected files for the chosen UTC year. Logs may be incomplete or missing. Activity on other machines and deleted logs won’t show up. Each active day has at least one counted call. A day doesn’t tell us how long you worked.</p>
+    <p>For Codex, new input excludes cache reads and output includes reasoning. Only the latest call is added as the running balance grows. For Claude Code, cache reads and writes are separate. For streamed replies, one reading per message ID is used. A partial count can include usage without a full breakdown. Similar records across sessions may be impossible to distinguish.</p>
+    <p>We skip empty, unsupported or malformed logs, files outside the year and repeated usage. Each selection is limited to 20,000 .jsonl files, 16 GiB of input, 2 GiB per file and 8 MiB per line. The reader limits the number of distinct calls to 100,000 per file and 250,000 overall. For large archives, select fewer logs.</p>
+    <p>These are estimates of logged usage. They don’t measure price, productivity or contributions to OpenToken. The page doesn’t contact a server to read your logs, generate a card or create a link. Clearing or closing the page releases the selection.</p>
+  </details>
+</main>
+<footer>
+  <a href="https://opentoken2.vercel.app/check">Check one session</a>
+  <a href="https://opentoken2.vercel.app/tokens">Explore 21 projects</a>
+  <a href="https://opentoken2.vercel.app/privacy">Privacy</a>
+</footer>
+<script>
+/* @offline-year-code */
+</script>
+</body>
+</html>

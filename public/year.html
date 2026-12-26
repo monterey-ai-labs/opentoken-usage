@@ -1,0 +1,1827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-825YfkfBFkoRUvH//P6b2gA+hLgtV0c0TvWEVELuw2Y='; style-src 'sha256-7jj7tdVeULUcG0ZrrYZr27ttXa35xx6FKlU6GkRjh54='">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore a year of Codex and Claude Code tokens. See when your usage peaked and how much came from cache. Read local logs offline and make a card to share.">
+<meta property="og:title" content="Your year in coding tokens · OpenToken">
+<meta property="og:description" content="How much came from cache? Check local Codex and Claude Code sessions, even offline.">
+<meta property="og:image" content="https://opentoken2.vercel.app/year.png">
+<meta property="og:image:alt" content="OpenToken’s year in coding tokens, for Codex and Claude Code.">
+<link rel="canonical" href="https://opentoken2.vercel.app/year">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjcgNyA1MCA1MCI+CiAgPHN0eWxlPmd7c3Ryb2tlOiMxODRlZTl9QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXtne3N0cm9rZTojNmI5MWZmfX08L3N0eWxlPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0xMCAxMEg1NFY1NEgxMFoiLz4KICAgIDxwYXRoIGQ9Ik0yMSAxMEMyMSAyNSAyNyAzOSAyMSA1NE0zMiAxMEMzMiAyNSA0MCAzOSAzMiA1NE00MyAxMEM0MyAyNSA0OSAzOSA0MyA1NCIvPgogICAgPHBhdGggZD0iTTEwIDIxQzI1IDIxIDM5IDE1IDU0IDIxTTEwIDMyQzI1IDMyIDM5IDI0IDU0IDMyTTEwIDQzQzI1IDQzIDM5IDM3IDU0IDQzIi8+CiAgPC9nPgo8L3N2Zz4K">
+<title>Your year in coding tokens · OpenToken</title>
+<style>
+:root {
+  font:
+    16px/1.48 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: #0d182b;
+  --blue: #134ce1;
+  --muted: #4a5e79;
+  --line: #dbe2ec;
+  --green: #056b53;
+  --pale: #f2f6fb;
+  background: #fff;
+  letter-spacing: -0.017em;
+  -webkit-text-size-adjust: 100%;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p,
+body,
+table {
+  margin: 0;
+}
+body {
+  padding: 0 32px;
+}
+body > header,
+main,
+footer {
+  max-width: 1080px;
+  margin: auto;
+}
+a,
+button,
+summary,
+select,
+label.toggle {
+  cursor: pointer;
+}
+a {
+  text-decoration: none;
+  color: var(--blue);
+  font-weight: 600;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+button,
+select,
+input {
+  font: inherit;
+  letter-spacing: inherit;
+}
+select,
+button {
+  min-height: 44px;
+  border: 1px solid #cbd7e7;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 630;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+button:hover,
+select:hover,
+summary:hover {
+  color: var(--blue);
+}
+button:hover,
+select:hover {
+  border-color: #7696e8;
+}
+button.primary svg,
+.privacy svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+button.primary {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+button.primary:hover {
+  background: #103aba;
+}
+select {
+  padding: 0 11px;
+}
+.clear {
+  border-color: transparent;
+  color: var(--muted);
+}
+:focus-visible {
+  outline: 3px solid #4772f2;
+  outline-offset: 3px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+header,
+footer,
+nav,
+.actions,
+.brand,
+.split,
+.privacy,
+.toggle,
+.next,
+.paths > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+.split,
+.paths > div {
+  justify-content: space-between;
+}
+header {
+  min-height: 73px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  color: inherit;
+  gap: 6px;
+  font-size: 23px;
+  letter-spacing: -0.05em;
+  font-weight: 780;
+}
+.brand:hover {
+  text-decoration: none;
+}
+nav,
+footer {
+  gap: 23px;
+  font-size: 14px;
+}
+nav a,
+footer a {
+  color: var(--muted);
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.05em;
+  font-weight: 735;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(46px, 5.1vw, 68px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+h2 {
+  font-size: clamp(24px, 2.25vw, 30px);
+}
+h3 {
+  font-size: 20px;
+  letter-spacing: -0.031em;
+  line-height: 1.2;
+}
+p {
+  color: var(--muted);
+}
+p:empty {
+  display: none;
+}
+.intro,
+#received,
+#share,
+.locate,
+.chartGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(25px, 5.2vw, 80px);
+}
+.intro {
+  padding: 62px 0 54px;
+}
+.lead {
+  margin: 19px 0 25px;
+  font-size: 19px;
+  line-height: 1.46;
+  letter-spacing: -0.021em;
+  max-width: 480px;
+}
+.actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.privacy {
+  margin-top: 14px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 530;
+  color: var(--green);
+}
+.privacy svg {
+  width: 15px;
+  height: 15px;
+}
+canvas {
+  font-variant-numeric: normal;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+#find,
+#reading,
+.summary {
+  border-top: 1px solid var(--line);
+  padding: 30px 0;
+}
+.locate {
+  padding-bottom: 5px;
+}
+.locate h2 {
+  font-size: 23px;
+}
+.locate p {
+  margin-top: 8px;
+  max-width: 425px;
+}
+.paths {
+  background: var(--pale);
+  padding: 17px 23px;
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+}
+.paths > div {
+  flex-wrap: wrap;
+  gap: 4px 9px;
+}
+.paths a {
+  font-size: 15px;
+}
+.paths code {
+  color: #273d61;
+  font-size: 15px;
+  letter-spacing: 0;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+#find details {
+  margin-top: 9px;
+}
+details summary {
+  font-size: 15px;
+  color: #2f4770;
+  font-weight: 600;
+  width: fit-content;
+}
+details p {
+  max-width: 840px;
+  font-size: 15px;
+  margin-top: 12px;
+  line-height: 1.55;
+}
+.next {
+  align-items: stretch;
+  border-top: 1px solid var(--line);
+  padding-top: 26px;
+  gap: 20px;
+}
+.next a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 20px;
+  background: #f5f8fe;
+  border-radius: 14px;
+}
+.next a:hover {
+  text-decoration: none;
+  background: #ecf2fe;
+}
+.next a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.next strong {
+  font-size: 17px;
+  letter-spacing: -0.028em;
+  font-weight: 650;
+}
+.next span {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 425;
+}
+#method {
+  margin-top: 24px;
+}
+footer {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding: 22px 0 30px;
+  flex-wrap: wrap;
+  gap: 9px 22px;
+}
+#reading {
+  padding-top: 48px;
+}
+progress {
+  width: 100%;
+  accent-color: var(--blue);
+  margin-top: 14px;
+}
+#progressText {
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#notice,
+#quality,
+#badHash {
+  margin: 10px 0 24px;
+  background: #fff6df;
+  color: #714608;
+  font-size: 14px;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+#report {
+  font-variant-numeric: tabular-nums;
+}
+.summary {
+  border-top: 0;
+  flex-wrap: wrap;
+  padding: 38px 0 22px;
+}
+.tag {
+  color: var(--blue);
+  font-weight: 660;
+  letter-spacing: 0.075em;
+  font-size: 12px;
+}
+#total {
+  font-size: clamp(30px, 4vw, 53px);
+  letter-spacing: -0.04em;
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.chartGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  padding: 27px 0 17px;
+  border-top: 1px solid var(--line);
+}
+.chartGrid h3 {
+  margin-bottom: 18px;
+}
+#ratios {
+  display: flex;
+  height: 17px;
+  margin-bottom: 14px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--pale);
+}
+#ratios svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  font-size: 15px;
+}
+td,
+th {
+  padding: 5px 0 5px 12px;
+  border-bottom: 1px solid #e6ebf3;
+  white-space: nowrap;
+}
+th {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 590;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+td svg {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  margin-right: 7px;
+}
+tbody tr:last-child td {
+  border: 0;
+}
+.tablewrap {
+  overflow: auto;
+  margin-top: 14px;
+  max-height: 320px;
+}
+#chart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+#chart button {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  min-height: 0;
+  padding: 0 0 3px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  background: transparent;
+  letter-spacing: 0;
+  gap: 6px;
+}
+#chart button[aria-pressed='true'],
+#chart button:hover {
+  color: var(--blue);
+  background: #eff4ff;
+}
+#chart svg {
+  width: 100%;
+  height: 164px;
+}
+#readout {
+  font-size: 15px;
+}
+#daily {
+  padding-bottom: 21px;
+}
+#share {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+  gap: clamp(24px, 4.2vw, 64px);
+}
+#share h2,
+#received h2 {
+  margin: 6px 0 10px;
+}
+#share .actions,
+#manual {
+  margin-top: 14px;
+}
+.toggle {
+  font-size: 15px;
+  font-weight: 570;
+  margin: 16px 0 8px;
+  gap: 8px;
+}
+.toggle input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--blue);
+  margin: 0;
+  flex: none;
+}
+#manual {
+  width: 100%;
+  border: 1px solid #b5c8e5;
+  border-radius: 8px;
+  padding: 8px;
+}
+.fine {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+#copied {
+  color: var(--green);
+}
+#received {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
+}
+#received button {
+  margin-top: 18px;
+}
+.jump {
+  margin-left: 13px;
+  font-size: 15px;
+  display: inline-block;
+}
+@media (max-width: 940px) {
+  .intro,
+  #received,
+  .locate {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  button,
+  select {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .paths {
+    padding: 16px;
+  }
+  .lead {
+    font-size: 17px;
+  }
+  #share {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .jump {
+    display: block;
+    margin: 15px 0 0;
+  }
+}
+@media (max-width: 810px) {
+  body {
+    padding: 0 20px;
+  }
+  header,
+  main,
+  footer {
+    max-width: 620px;
+  }
+  .intro,
+  #received,
+  .locate,
+  .chartGrid,
+  #share {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro {
+    padding: 31px 0 24px;
+    gap: 24px;
+  }
+  .lead {
+    margin: 14px 0 18px;
+  }
+  h1 {
+    font-size: clamp(41px, 9vw, 55px);
+  }
+  .paths {
+    padding: 14px;
+    gap: 9px;
+  }
+  .paths code {
+    font-size: 14px;
+  }
+  .locate p {
+    max-width: none;
+  }
+  .locate {
+    gap: 15px;
+  }
+  .next {
+    flex-direction: column;
+    gap: 10px;
+  }
+  #find {
+    padding: 22px 0;
+  }
+  .summary {
+    padding-top: 25px;
+  }
+  .chartGrid {
+    padding-top: 22px;
+  }
+  .chartGrid > section {
+    overflow: auto;
+  }
+  .chartGrid h3 {
+    margin: 0 0 12px;
+  }
+  .chartGrid td {
+    font-size: 14px;
+  }
+  #chart button {
+    font-size: 11px;
+  }
+  #chart svg {
+    height: 126px;
+  }
+  canvas {
+    border-radius: 13px;
+  }
+  #received canvas {
+    grid-row: 1;
+  }
+  #received {
+    gap: 18px;
+    padding-top: 24px;
+  }
+  #share {
+    gap: 14px;
+    padding-top: 21px;
+  }
+  #reading .split {
+    flex-wrap: wrap;
+  }
+  .jump {
+    display: inline-block;
+    margin-left: 12px;
+  }
+}
+@media (max-width: 520px) {
+  header {
+    min-height: 53px;
+  }
+  body {
+    padding: 0 16px;
+  }
+  nav {
+    gap: 14px;
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 23px;
+    height: 23px;
+  }
+  .privacy {
+    font-size: 13px;
+  }
+  .posterIntro {
+    max-width: 410px;
+  }
+  .actions svg {
+    display: none;
+  }
+  .actions {
+    gap: 6px;
+  }
+  td,
+  th {
+    padding-left: 7px;
+  }
+  #chart {
+    gap: 1px;
+  }
+}
+@media (max-width: 375px) {
+  .brand {
+    font-size: 18px;
+  }
+  nav {
+    font-size: 12px;
+    gap: 10px;
+  }
+  .actions {
+    gap: 4px;
+  }
+  button,
+  select {
+    font-size: 13px;
+    padding: 0 7px;
+  }
+  #chart button {
+    font-size: 10px;
+  }
+  .paths code {
+    font-size: 13px;
+  }
+  .privacy {
+    align-items: start;
+  }
+  .jump {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://opentoken2.vercel.app"><img width="26" height="26" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjcgNyA1MCA1MCI+CiAgPHN0eWxlPmd7c3Ryb2tlOiMxODRlZTl9QG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTpkYXJrKXtne3N0cm9rZTojNmI5MWZmfX08L3N0eWxlPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0xMCAxMEg1NFY1NEgxMFoiLz4KICAgIDxwYXRoIGQ9Ik0yMSAxMEMyMSAyNSAyNyAzOSAyMSA1NE0zMiAxMEMzMiAyNSA0MCAzOSAzMiA1NE00MyAxMEM0MyAyNSA0OSAzOSA0MyA1NCIvPgogICAgPHBhdGggZD0iTTEwIDIxQzI1IDIxIDM5IDE1IDU0IDIxTTEwIDMyQzI1IDMyIDM5IDI0IDU0IDMyTTEwIDQzQzI1IDQzIDM5IDM3IDU0IDQzIi8+CiAgPC9nPgo8L3N2Zz4K">opentoken</a>
+  <nav>
+    <a download="OpenToken Year.html" id="offline" href="/year.html">Save offline</a>
+    <a href="https://github.com/monterey-ai-labs/opentoken-usage" rel="noreferrer" target="_blank">Source ↗</a>
+  </nav>
+</header>
+<main>
+  <noscript>Enable JavaScript to read local logs and draw a card.</noscript>
+  <section id="received" hidden>
+    <div>
+      <p class="tag">SHARED CARD</p>
+      <h2>A year in coding tokens</h2>
+      <p>These figures come from the link. Anyone can edit them. They don’t count as verified OpenToken contributions.</p>
+      <p id="receivedText" class="fine"></p>
+      <button id="startMine" class="primary">Make my own</button>
+      <a class="jump" href="https://opentoken2.vercel.app/compare">Try a blind comparison →</a>
+    </div>
+    <canvas id="theirCard" role="img" aria-describedby="receivedText"></canvas>
+  </section>
+  <p id="badHash" role="alert" hidden>This link doesn’t contain a complete card. You can make a new one below.</p>
+  <section class="intro" id="picker">
+    <div>
+      <h1>Your year in<br> coding tokens</h1>
+      <p class="lead">See how many tokens Codex and Claude Code used, when you used them and how much came from cache.</p>
+      <div class="actions">
+        <label>
+          <span class="sr">Calendar year, UTC</span>
+          <select id="year" aria-label="Calendar year, UTC"><option>2026</option><option>2025</option></select>
+        </label>
+        <button id="chooseFolder" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2M5 20h13a2 2 0 0 0 2-1.5l2-7.5H7l-2 7a1.5 1.5 0 1 1-2 0"/></svg>Choose folder</button>
+        <button id="chooseFiles" class="ghost">Choose files</button>
+      </div>
+      <input type="file" accept=".jsonl" multiple id="files" hidden>
+      <input type="file" multiple webkitdirectory id="folder" hidden>
+      <p class="privacy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>
+        <span>Only .jsonl files are read. Nothing is uploaded.</span>
+      </p>
+    </div>
+    <div class="posterIntro">
+      <canvas aria-hidden="true" id="cover"></canvas>
+    </div>
+  </section>
+  <section id="find">
+    <div class="locate">
+      <div>
+        <h2>Where are my logs?</h2>
+        <p>Choose a sessions folder or specific .jsonl files on the computer you code on. You can combine both apps.</p>
+      </div>
+      <div class="paths">
+        <div><a href="https://github.com/openai/codex/blob/main/codex-rs/rollout/src/recorder.rs" target="_blank" rel="noreferrer">Codex ↗</a><code>~/.codex/sessions</code></div>
+        <div><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noreferrer">Claude Code ↗</a><code>~/.claude/projects</code></div>
+      </div>
+    </div>
+    <details>
+      <summary>How to choose a hidden folder</summary>
+      <p>On a Mac, press ⌘ Shift G in the picker and paste a path above. On Linux, press Ctrl H to show hidden folders. On Windows, open your user folder and look for .codex or .claude. Your log locations may differ.</p>
+      <p>The picker can say “Upload” when giving the page permission to read a folder. For extra assurance, save this page, disconnect and open the saved file. Choose only the log folder. Session logs may contain private code, conversations and keys. Keep them private.</p>
+    </details>
+  </section>
+  <section id="reading" hidden>
+    <div class="split">
+      <div>
+        <h2>Reading on this device</h2>
+        <p id="progressText" role="status"></p>
+      </div>
+      <button class="ghost" id="cancel">Cancel</button>
+    </div>
+    <progress id="progress" max="1" value="0"></progress>
+  </section>
+  <p id="notice" role="alert" hidden></p>
+  <section id="report" hidden>
+    <div class="split summary">
+      <div>
+        <p class="tag" id="localLabel"></p>
+        <h2 id="total" tabindex="-1"></h2>
+        <p id="quick"></p>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="moreFolder">Add folder</button>
+        <button class="ghost" id="moreFiles">Add files</button>
+        <button id="reset" class="clear">Clear</button>
+      </div>
+    </div>
+    <p id="quality" hidden></p>
+    <div class="chartGrid">
+      <section>
+        <h3>How the tokens were used</h3>
+        <div id="ratios" aria-hidden="true"></div>
+        <table id="breakdown">
+          <thead><tr><th>Category</th><th>Tokens</th><th>Share</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <section>
+        <h3 id="chartTitle">Usage by month</h3>
+        <div id="chart"></div>
+        <p id="readout" role="status"></p>
+      </section>
+    </div>
+    <details id="daily">
+      <summary>Daily totals and counting details</summary>
+      <p id="fileInfo"></p>
+      <p id="apps"></p>
+      <div class="tablewrap">
+        <table id="days">
+          <thead><tr><th>Date (UTC)</th><th>Tokens</th><th>Cache reads</th><th>Output</th><th>Calls</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+    <section id="share">
+      <canvas id="poster" role="img" aria-label="Card preview" aria-describedby="description"></canvas>
+      <div>
+        <h2>Make a card</h2>
+        <p>Share the mix of tokens without revealing your total.</p>
+        <label class="toggle"><input type="checkbox" id="include">Include token totals, active days and calls</label>
+        <p class="fine" id="scope"></p>
+        <p class="sr" id="description"></p>
+        <div class="actions">
+          <button class="primary" id="copy">Copy card link</button>
+          <button class="ghost" id="save">Save image</button>
+        </div>
+        <input aria-label="Card link" readonly id="manual" hidden>
+        <p class="fine" role="status" id="copied"></p>
+      </div>
+    </section>
+  </section>
+  <section class="next">
+    <a href="https://opentoken2.vercel.app/compare">
+      <strong>Can you spot the 98,155-token game? →</strong>
+      <span>Try two games made from the same request and vote before seeing the totals.</span>
+    </a>
+    <a href="https://opentoken2.vercel.app/start#bank-shot">
+      <strong>Use your next run on Tiny Golf →</strong>
+      <span>Choose a change, review the request and see how many tokens your version uses.</span>
+    </a>
+  </section>
+  <details id="method">
+    <summary>What gets counted?</summary>
+    <p>Only timestamped usage in the selected files for the chosen UTC year. Logs may be incomplete or missing. Activity on other machines and deleted logs won’t show up. Each active day has at least one counted call. A day doesn’t tell us how long you worked.</p>
+    <p>For Codex, new input excludes cache reads and output includes reasoning. Only the latest call is added as the running balance grows. For Claude Code, cache reads and writes are separate. For streamed replies, one reading per message ID is used. A partial count can include usage without a full breakdown. Similar records across sessions may be impossible to distinguish.</p>
+    <p>We skip empty, unsupported or malformed logs, files outside the year and repeated usage. Each selection is limited to 20,000 .jsonl files, 16 GiB of input, 2 GiB per file and 8 MiB per line. The reader limits the number of distinct calls to 100,000 per file and 250,000 overall. For large archives, select fewer logs.</p>
+    <p>These are estimates of logged usage. They don’t measure price, productivity or contributions to OpenToken. The page doesn’t contact a server to read your logs, generate a card or create a link. Clearing or closing the page releases the selection.</p>
+  </details>
+</main>
+<footer>
+  <a href="https://opentoken2.vercel.app/check">Check one session</a>
+  <a href="https://opentoken2.vercel.app/tokens">Explore 21 projects</a>
+  <a href="https://opentoken2.vercel.app/privacy">Privacy</a>
+</footer>
+<script>
+'use strict';
+// One selected JSONL file at a time. Only fixed counters and UTC dates leave
+// this module. No I/O, environment lookups, prompt matching or error messages.
+function yearUsage(year) {
+  const fields = ['input', 'read', 'write', 'output', 'other', 'total']
+  const files = { accepted: 0, partial: 0, skipped: 0, duplicate: 0 }
+  const calls = new Map()
+  const sessions = new Map()
+  const maxCalls = 250000
+  let file, result
+  let limited = false
+  let balances = 0
+  let total = 0
+  if (!Number.isInteger(year) || year < 1000 || year > 9999) year = 0
+  const start = Date.UTC(year, 0, 1)
+  const stop = Date.UTC(year + 1, 0, 1)
+
+  function record(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+  }
+  function identifier(id) {
+    if (typeof id !== 'string' || !id.trim() || id.length > 256) throw Error()
+    return id
+  }
+  function amount(n) {
+    if (!Number.isSafeInteger(n) || n < 0) throw Error()
+    return n
+  }
+
+  // Use the same disjoint categories as check-usage.mjs. Codex reasoning
+  // is already in output. An unknown cache split is not all fresh input.
+  function codexReading(u) {
+    if (u == null) return null
+    if (!record(u)) throw Error()
+    const {
+      input_tokens: all,
+      cached_input_tokens: cached,
+      output_tokens: out,
+      reasoning_output_tokens: reasoning,
+      total_tokens: sum,
+    } = u
+    for (const n of [all, cached, out, reasoning, sum]) if (n != null) amount(n)
+    if ((all != null && cached > all) || (out != null && reasoning > out)) throw Error()
+    if (sum == null) return null
+    if (all != null && out != null && all + out !== sum) throw Error()
+    if ((all ?? cached ?? 0) + (out ?? reasoning ?? 0) > sum) throw Error()
+    const input = all != null && cached != null ? all - cached : 0
+    const read = cached ?? 0
+    const output = out ?? 0
+    return {
+      input,
+      read,
+      write: 0,
+      output,
+      other: sum - input - read - output,
+      total: sum,
+      incomplete: all == null || cached == null || out == null,
+    }
+  }
+  function claudeReading(u) {
+    if (!record(u)) throw Error()
+    const parts = [
+      u.input_tokens,
+      u.cache_read_input_tokens,
+      u.cache_creation_input_tokens,
+      u.output_tokens,
+    ]
+    const [input, read, write, output] = parts.map((n) => amount(n ?? 0))
+    return {
+      input,
+      read,
+      write,
+      output,
+      other: 0,
+      total: amount(input + read + write + output),
+      incomplete: parts.some((n) => n == null),
+    }
+  }
+
+  // Do not guess the timezone, use file modification dates or let Date.parse
+  // silently turn an invalid February date into a valid day in March.
+  function timestamp(raw) {
+    const iso =
+      /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)$/
+    const date = typeof raw === 'string' && raw.length <= 40 && iso.exec(raw)?.[1]
+    const time = date ? Date.parse(raw) : NaN
+    if (Number.isFinite(time) && new Date(date).toISOString().slice(0, 10) === date) return time
+    file.partial = true
+    return null
+  }
+
+  function begin() {
+    if (result || !year) return false
+    if (file) end(false)
+    file = { readings: new Map(), previous: 0, partial: false, rejected: false }
+    return true
+  }
+  function reject(hitLimit = false) {
+    if (hitLimit) limited = true
+    file.rejected = true
+    file.readings.clear()
+    return false
+  }
+  function identify(app, id) {
+    if (file.app && file.app !== app) throw Error()
+    file.app = app
+    if (id == null) return
+    if (file.id && file.id !== id) throw Error()
+    file.id = identifier(id)
+  }
+
+  function codex(info, raw) {
+    if (info === null) return
+    if (info !== undefined && !record(info)) throw Error()
+    const running = codexReading(info?.total_token_usage)
+    const last = codexReading(info?.last_token_usage)
+    if (running && last && last.total > running.total) throw Error()
+    if (running?.total === file.previous) return
+    if (!running || !last?.total || running.total < file.previous) {
+      file.partial = true
+      return
+    }
+    // A fork often starts with a large inherited balance. Only the reported
+    // last call can be assigned to this date, never the balance or a gap.
+    const delta = running.total - file.previous
+    if (last.total > delta) throw Error()
+    if (last.total < delta) file.partial = true
+    file.previous = running.total
+    const time = timestamp(raw)
+    if (time === null) return
+    // Copied rows in forks can have a new session ID but the same timestamp
+    // and counters. Independent equal-sized calls at other times stay distinct.
+    const key = ['c', time, running.total, last.total, last.input, last.read, last.output].join(':')
+    file.readings.set(key, { time, usage: last, balance: running.total })
+  }
+
+  // Keep one whole reading per Claude reply, including when a later file
+  // contains a more complete copy. A stream belongs to its first dated day.
+  function merge(old, next) {
+    if (!old) return next
+    const a = old.usage
+    const b = next.usage
+    // A Codex balance is final, not a stream. A conflicting refresh cannot
+    // increase a previously reported call at the same session balance.
+    if (file.app === 'codex' && a.total !== b.total) {
+      file.partial = true
+      return old.time <= next.time ? old : next
+    }
+    const better = b.total > a.total || (b.total === a.total && a.incomplete && !b.incomplete)
+    if (!better && Math.floor(old.time / 86400000) <= Math.floor(next.time / 86400000)) return old
+    return { time: Math.min(old.time, next.time), usage: better ? b : a }
+  }
+  function claude(message, raw) {
+    if (!record(message) || (message.role != null && message.role !== 'assistant')) throw Error()
+    if (message.id == null || message.usage == null) {
+      file.partial = true
+      return
+    }
+    const key = 'm:' + identifier(message.id)
+    const usage = claudeReading(message.usage)
+    const time = timestamp(raw)
+    if (time === null) return
+    file.readings.set(key, merge(file.readings.get(key), { time, usage }))
+  }
+
+  function line(text) {
+    if (!file || file.rejected || result) return false
+    if (typeof text !== 'string') return reject()
+    if (text.length > 8 * 1024 * 1024) return reject(true)
+    try {
+      text = text.trim()
+      if (!text) return true
+      const row = JSON.parse(text)
+      if (!record(row)) return reject()
+      if (row.type === 'session_meta') {
+        if (!record(row.payload)) return reject()
+        identify('codex', row.payload.id)
+      } else if (row.type === 'event_msg' && row.payload?.type === 'token_count') {
+        identify('codex')
+        codex(row.payload.info, row.timestamp)
+      } else if (row.type === 'assistant') {
+        identify('claude', row.sessionId)
+        claude(row.message, row.timestamp)
+      }
+      return file.readings.size > 100000 ? reject(true) : true
+    } catch {
+      return reject()
+    }
+  }
+
+  function inYear(call) {
+    return call && call.time >= start && call.time < stop ? call.usage.total : 0
+  }
+
+  function commit() {
+    const index = file.app === 'codex' && file.id ? sessions.get(file.id) || new Map() : null
+    const changes = []
+    let size = calls.size
+    let links = balances
+    let sum = total
+    let added = false
+    let repeated = false
+    // Verify all sums and capacity before mutating either index. Even a
+    // rejected last line must not poison a clean copy selected afterwards.
+    for (const [key, reading] of file.readings) {
+      const prior = index?.get(reading.balance)
+      const canonical = prior || key
+      const old = calls.get(canonical)
+      const next = merge(old, reading)
+      if (!old) size++
+      if (index && !prior) links++
+      if (size > maxCalls || links > maxCalls) {
+        limited = true
+        return 'skipped'
+      }
+      if (inYear(reading)) repeated = true
+      if (old !== next && (inYear(old) || inYear(next))) {
+        sum = amount(sum - inYear(old) + inYear(next))
+        added = true
+        if (next.usage.incomplete) file.partial = true
+      }
+      changes.push([canonical, next, reading.balance])
+    }
+    for (const [key, reading, balance] of changes) {
+      calls.set(key, reading)
+      if (index) index.set(balance, key)
+    }
+    if (index?.size) sessions.set(file.id, index)
+    total = sum
+    balances = links
+    if (!added) return repeated ? 'duplicate' : 'skipped'
+    return file.partial ? 'partial' : 'accepted'
+  }
+
+  function end(commitFile = true) {
+    if (!file || result) return
+    let status = 'skipped'
+    try {
+      if (commitFile === true && !file.rejected) status = commit()
+    } catch {}
+    files[status]++
+    file = undefined
+    return status
+  }
+
+  function empty() {
+    return { input: 0, read: 0, write: 0, output: 0, other: 0, total: 0, count: 0 }
+  }
+  function add(bucket, usage) {
+    for (const field of fields) bucket[field] += usage[field]
+    bucket.count++
+  }
+  function finish() {
+    if (result) return result
+    if (file) end(false)
+    const days = {}
+    const apps = { codex: empty(), claude: empty() }
+    for (const [key, reading] of calls) {
+      if (!inYear(reading)) continue
+      const date = new Date(reading.time).toISOString().slice(0, 10)
+      add((days[date] ??= empty()), reading.usage)
+      add(key[0] === 'c' ? apps.codex : apps.claude, reading.usage)
+    }
+    calls.clear()
+    sessions.clear()
+    const ordered = Object.fromEntries(
+      Object.keys(days)
+        .sort()
+        .map((day) => [day, days[day]]),
+    )
+    result = { year, days: ordered, apps, files, limited }
+    return result
+  }
+
+  return { begin, line, end, finish }
+}
+
+// Explicit File / FileList selection only. Keep file data out of progress and
+// errors, and give the caller a chance to paint or cancel during long scans.
+async function readYearFiles(files, reader, { signal, progress } = {}) {
+  const maxFiles = 20000
+  const GiB = 1024 ** 3
+  const maxLine = 8 * 1024 ** 2
+  const selected = []
+  let ignored = 0,
+    done = 0,
+    bytes = 0,
+    limited = false
+  let carry,
+    nextReport = 0,
+    nextYield = performance.now() + 16
+
+  function report() {
+    if (!signal?.aborted) progress?.({ done, total: selected.length, bytes })
+    nextReport = performance.now() + 100
+  }
+
+  async function pause() {
+    if (performance.now() >= nextReport) report()
+    if (!signal?.aborted) await new Promise((resolve) => setTimeout(resolve, 0))
+    nextYield = performance.now() + 16
+  }
+
+  async function read(file) {
+    const expected = bytes + file.size
+    const decoder = new TextDecoder('utf-8', { fatal: true })
+    let pending = 0,
+      stream,
+      closed = false
+    const cancel = () => stream.cancel().catch(() => {})
+
+    function line(data) {
+      if (data.at(-1) === 13) data = data.subarray(0, -1)
+      if (data.length > maxLine) {
+        limited = true
+        return false
+      }
+      return reader.line(decoder.decode(data)) !== false
+    }
+
+    try {
+      stream = file.stream().getReader()
+      signal?.addEventListener('abort', cancel, { once: true })
+      while (!signal?.aborted) {
+        const { value, done } = await stream.read()
+        if (signal?.aborted) return false
+        if (done) {
+          closed = true
+          return bytes === expected && (!pending || line(carry.subarray(0, pending)))
+        }
+        if (value.byteLength > expected - bytes) return false
+        bytes += value.byteLength
+        // LF is never part of a multi-byte UTF-8 sequence. Split on bytes so
+        // the cap applies before decoding, even across arbitrary chunk edges.
+        let start = 0
+        while (start < value.length) {
+          if (performance.now() >= nextYield) await pause()
+          if (signal?.aborted) return false
+          const end = value.indexOf(10, start)
+          const part = value.subarray(start, end < 0 ? value.length : end)
+          if (pending + part.length > maxLine + 1) {
+            limited = true
+            return false
+          }
+          if (pending || end < 0) {
+            carry ??= new Uint8Array(maxLine + 1) // allow CR before LF
+            carry.set(part, pending)
+            pending += part.length
+            if (end < 0) break
+            if (!line(carry.subarray(0, pending))) return false
+            pending = 0
+          } else if (!line(part)) return false
+          start = end + 1
+        }
+      }
+      return false
+    } catch {
+      // File access, UTF-8 and parser failures discard the entire file.
+      return false
+    } finally {
+      signal?.removeEventListener('abort', cancel)
+      if (stream && !closed && !signal?.aborted) cancel()
+      stream?.releaseLock()
+    }
+  }
+
+  try {
+    for (let i = 0; i < files.length && !signal?.aborted; i++) {
+      const file = files[i]
+      if (typeof file?.name !== 'string' || !/\.jsonl$/i.test(file.name)) ignored++
+      else if (selected.length < maxFiles) selected.push(file)
+      else limited = true
+    }
+    report()
+    for (const file of selected) {
+      if (performance.now() >= nextYield) await pause()
+      if (signal?.aborted) break
+      if (
+        !Number.isSafeInteger(file.size) ||
+        file.size < 0 ||
+        file.size > 2 * GiB ||
+        file.size > 16 * GiB - bytes
+      ) {
+        limited = true
+      } else {
+        if (reader.begin() === false) break
+        const ok = await read(file)
+        reader.end(ok && !signal?.aborted)
+        if (signal?.aborted) break
+      }
+      done++
+    }
+    if (done) report()
+    return { summary: reader.finish(), ignored, aborted: Boolean(signal?.aborted), limited }
+  } catch {
+    throw new Error('Could not read the selected files.')
+  }
+}
+
+// Both the preview and the shared card are drawn from the same short list.
+// No timestamps, application names, device details or raw records are accepted.
+function yearCard() {
+  const categories = [
+    { key: 'read', title: 'Cache reads', color: '#5ddcd3' },
+    { key: 'input', title: 'New input', color: '#73acff' },
+    { key: 'write', title: 'Cache writes', color: '#c9b1ff' },
+    { key: 'output', title: 'Output', color: '#ffbf72' },
+    { key: 'other', title: 'Unclassified', color: '#bdc6d0' },
+  ]
+  const safe = (n) => Number.isSafeInteger(n) && n >= 0
+  const sum = (ns) => ns.reduce((a, b) => a + b, 0)
+  const nf = (n) => n.toLocaleString('en-US')
+  // Use largest remainders so the displayed tenths add up to exactly 100%.
+  function mix(ns) {
+    const total = sum(ns)
+    if (!safe(total) || total === 0 || !ns.every(safe)) throw Error()
+    const raw = ns.map((n) => (n / total) * 1000)
+    const tenths = raw.map(Math.floor)
+    const order = raw.map((n, i) => ({ i, rest: n - tenths[i] })).sort((a, b) => b.rest - a.rest)
+    for (let i = 0, left = 1000 - sum(tenths); i < left; i++) tenths[order[i].i]++
+    return tenths
+  }
+  function parse(hash) {
+    if (typeof hash !== 'string' || hash.length > 152) return
+    const [version, year, mode, ...parts] = hash.split('.')
+    if (version !== '#y1' || !/^20(?:2[5-9]|3[0-9])$/.test(year) || !['mix', 'totals'].includes(mode)) return
+    const full = mode === 'totals'
+    if (parts.length !== (full ? 9 : 6)) return
+    if (parts.some((p) => !/^(?:0|[1-9][0-9]{0,15})$/.test(p))) return
+    const digits = parts.map(Number)
+    if (!digits.every(safe) || digits[0] > 1) return
+    const values = digits.slice(1, 6),
+      total = sum(values)
+    if (!safe(total) || !total || (!full && total !== 1000)) return
+    const [days, calls, stated] = digits.slice(6)
+    if (
+      full &&
+      (!days || days > (+year % 4 ? 365 : 366) || days > calls || calls > total || total !== stated)
+    )
+      return
+    const ratio = full ? mix(values) : values
+    return {
+      hash,
+      year: +year,
+      partial: !!digits[0],
+      full,
+      ...(full ? { days, calls, total } : {}),
+      parts: categories.map((cat, i) => ({
+        ...cat,
+        tenths: ratio[i],
+        percent: (ratio[i] / 10).toFixed(1) + '%',
+        ...(full ? { tokens: values[i] } : {}),
+      })),
+    }
+  }
+  function make(s, full) {
+    const list = categories.map((c) => sum([s.apps.codex[c.key], s.apps.claude[c.key]]))
+    const incomplete = !!(s.files.skipped || s.files.partial || s.limited)
+    const nums = full
+      ? [...list, Object.keys(s.days).length, s.apps.claude.count + s.apps.codex.count, sum(list)]
+      : mix(list)
+    const hash = ['#y1', s.year, full ? 'totals' : 'mix', +incomplete, ...nums].join('.')
+    const card = parse(hash)
+    if (!card) throw Error()
+    return card
+  }
+  function describe(card) {
+    const parts = card.parts.map(
+      (p) => p.title + ' ' + p.percent + (card.full ? ' (' + nf(p.tokens) + ')' : ''),
+    )
+    if (card.full)
+      parts.unshift(nf(card.total) + ' tokens', nf(card.calls) + ' calls', nf(card.days) + ' days')
+    return [card.year + ' · ' + (card.partial ? 'Partial log estimate' : 'Selected logs'), ...parts].join(
+      ' · ',
+    )
+  }
+  return { categories, mix, parse, make, describe }
+}
+
+// Draw the same pixels for the local preview, PNG and incoming link.
+// With no selected data the blue year is decorative and has no scale.
+function paintYear(canvas, year, card) {
+  const dpr = 1.5
+  const width = 1200,
+    height = card ? 844 : 600
+  canvas.width = width * dpr
+  canvas.height = height * dpr
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx.scale(dpr, dpr)
+  const gradient = ctx.createLinearGradient(0, 0, 1180, height)
+  gradient.addColorStop(0, '#172a4d')
+  gradient.addColorStop(0.6, '#0d1934')
+  gradient.addColorStop(1, '#0c1324')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, width, height)
+  const number = (n) => n.toLocaleString('en-US')
+  function print(
+    text,
+    x,
+    y,
+    size = 28,
+    weight = 600,
+    color = '#fff',
+    align = 'left',
+    max = 1160,
+    mono = false,
+  ) {
+    ctx.fillStyle = color
+    ctx.font =
+      weight +
+      ' ' +
+      size +
+      'px ' +
+      (mono
+        ? 'ui-monospace, Menlo, Consolas, monospace'
+        : '-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif')
+    ctx.textAlign = align
+    ctx.fillText(text, x, y, max)
+  }
+  function box(x, y, w, h, fill, r = 0) {
+    ctx.fillStyle = fill
+    if (!r || !ctx.roundRect) return ctx.fillRect(x, y, w, h)
+    ctx.beginPath()
+    ctx.roundRect(x, y, w, h, r)
+    ctx.fill()
+  }
+  function plus(x, y) {
+    box(x - 10, y - 1, 20, 2, '#7793b8')
+    box(x - 1, y - 10, 2, 20, '#7793b8')
+  }
+  const glyphs = [
+    [30, 63, 51, 51, 51, 51, 51, 63, 30],
+    [12, 28, 60, 12, 12, 12, 12, 63, 63],
+    [30, 63, 51, 3, 6, 12, 24, 63, 63],
+    [62, 63, 3, 14, 14, 3, 51, 63, 30],
+    [6, 14, 30, 54, 54, 63, 63, 6, 6],
+    [63, 63, 48, 62, 63, 3, 51, 63, 30],
+    [30, 63, 48, 62, 63, 51, 51, 63, 30],
+    [63, 63, 3, 6, 6, 12, 12, 24, 24],
+    [30, 63, 51, 30, 63, 51, 51, 63, 30],
+    [30, 63, 51, 51, 63, 31, 3, 63, 30],
+  ]
+  // The strips fill from the bottom. Remainders occupy a fraction of a row.
+  const digits = String(year)
+  const dots = [],
+    pitch = 10,
+    top = card ? 112 : 117
+  for (let y = 35; y >= 0; y--) {
+    for (let x = 0; x < 108; x++) {
+      const digit = glyphs[+digits[Math.floor(x / 28)]]
+      const bit = 5 - Math.floor((x % 28) / 4)
+      const px = 60 + x * pitch + 1,
+        py = top + y * pitch + 1
+      if (bit >= 0 && digit[Math.floor(y / 4)] & (1 << bit)) dots.push([px, py])
+      else box(px + 2, py + 2, 3, 3, '#2b3e5b', 1.4)
+    }
+  }
+  const layers = []
+  let acc = 0
+  for (const part of card?.parts || []) {
+    acc += part.tenths
+    layers.push({ through: acc / 1000, color: part.color })
+  }
+  for (let i = 0; i < dots.length; i++) {
+    const [x, y] = dots[i]
+    const color = card
+      ? layers.find((layer) => layer.through > (i + 0.5) / dots.length).color
+      : 'hsl(' + (211 - (y - top) * 0.088) + ', 91%, ' + (68 + 12 * (x / 1200)) + '%)'
+    box(x, y, 8.5, 8.5, color, 1.7)
+  }
+  if (!card) {
+    plus(64, 61)
+    plus(1136, 61)
+    plus(64, 540)
+    plus(1136, 540)
+    print('OPENTOKEN   /   YEAR IN TOKENS', 600, 73, 32, 600, '#d6e7ff', 'center', 1060, true)
+    print('CODEX    +    CLAUDE CODE', 600, 553, 31, 500, '#d6e7ff', 'center', 1060, true)
+    return
+  }
+  print('My year in coding tokens', 60, 69, 38, 700)
+  print(card.partial ? 'PARTIAL ESTIMATE' : 'SELECTED LOGS', 1140, 66, 23, 600, '#c2d6f4', 'right', 340, true)
+  if (card.full) {
+    print(number(card.total) + ' tokens', 60, 541, 42, 750, '#ffffff', 'left', 605)
+    print(
+      number(card.days) + ' days  /  ' + number(card.calls) + ' calls',
+      1140,
+      537,
+      31,
+      600,
+      '#daebff',
+      'right',
+      430,
+    )
+  } else {
+    print('How my tokens split', 60, 541, 40, 730)
+    print('Share of recorded usage', 1140, 538, 30, 550, '#daebff', 'right', 520)
+  }
+  box(60, 574, 1080, 1, '#475974')
+  const n = card.parts.length
+  for (let i = 0; i < n; i++) {
+    const part = card.parts[i],
+      left = 60 + 220 * i
+    box(left, 607, 18, 18, part.color, 4)
+    print(part.title, left + 28, 626, 24, 560, '#dbebff', 'left', 179)
+    print(part.percent, left, 683, 42, 700, part.color)
+    if (card.full) print(number(part.tokens), left, 721, 22, 500, '#dde8fd', 'left', 196, true)
+  }
+  box(60, 756, 1080, 1, '#475974')
+  print('OpenToken', 60, 811, 32, 780)
+  print('opentoken2.vercel.app/year', 1140, 810, 25, 600, '#c8e0ff', 'right', 850, true)
+}
+
+function reviewYear() {
+  const $ = (id) => document.getElementById(id)
+  const app = 'https://opentoken2.vercel.app/year'
+  const cards = yearCard()
+  const nf = (n) => n.toLocaleString('en-US')
+  const months =
+    'January February March April May June July August September October November December'.split(' ')
+  const el = (type, txt) => {
+    const node = document.createElement(type)
+    if (txt !== undefined) node.textContent = txt
+    return node
+  }
+  const geometry = (type, attrs) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', type)
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value))
+    return node
+  }
+  const block = (w, h) =>
+    geometry('svg', { viewBox: '0 0 ' + w + ' ' + h, preserveAspectRatio: 'none', 'aria-hidden': 'true' })
+  const rect = (x, y, width, height, fill) => geometry('rect', { x, y, width, height, fill })
+  const year = $('year')
+  const current = new Date().getUTCFullYear()
+  // Keep the launch year accessible across the new year.
+  for (let y = 2027; y <= Math.min(2039, current); y++) year.prepend(new Option(String(y), String(y)))
+  year.value = String(Math.min(2039, Math.max(2026, current)))
+  const cover = () => paintYear($('cover'), +year.value)
+  const supportsFolder = 'webkitdirectory' in $('folder')
+  $('chooseFolder').hidden = $('moreFolder').hidden = !supportsFolder
+  if (!supportsFolder) $('chooseFiles').className = 'primary'
+  $('offline').hidden = location.protocol === 'file:'
+  year.onchange = cover
+  let chosen = [],
+    job,
+    last,
+    currentCard,
+    revision = 0
+  const showNotice = (msg) => {
+    $('notice').hidden = !msg
+    $('notice').textContent = msg
+  }
+  function showPhase(name) {
+    $('report').hidden = name !== 'report'
+    $('reading').hidden = name !== 'reading'
+    $('picker').hidden = $('find').hidden = name !== 'pick'
+    $('received').hidden = name !== 'pick' || !cards.parse(location.hash)
+  }
+  function resetShare() {
+    revision++
+    $('copied').textContent = ''
+    $('manual').value = ''
+    $('manual').hidden = true
+    currentCard = undefined
+  }
+  function reset() {
+    if (job) job.abort()
+    job = undefined
+    last = undefined
+    chosen = []
+    resetShare()
+    $('include').checked = false
+    $('daily').open = false
+    for (const id of [
+      'fileInfo',
+      'apps',
+      'description',
+      'total',
+      'quick',
+      'localLabel',
+      'readout',
+      'progressText',
+      'quality',
+      'chart',
+      'ratios',
+    ])
+      $(id).replaceChildren()
+    for (const id of ['breakdown', 'days']) $(id).tBodies[0].replaceChildren()
+    $('poster').width = 0
+    $('files').value = $('folder').value = ''
+    $('progress').value = 0
+    showNotice('')
+    showPhase('pick')
+  }
+  function shared() {
+    const card = cards.parse(location.hash)
+    $('badHash').hidden = !location.hash || !!card
+    $('received').hidden = !card || $('picker').hidden
+    if (!card) {
+      $('receivedText').textContent = ''
+      $('theirCard').width = 0
+      return
+    }
+    $('receivedText').textContent = cards.describe(card)
+    paintYear($('theirCard'), card.year, card)
+    if (!$('received').hidden) window.scrollTo(0, 0)
+  }
+  function leaveLink() {
+    if (location.hash) {
+      try {
+        history.replaceState(null, '', location.href.split('#')[0])
+      } catch {
+        location.hash = ''
+      }
+    }
+    shared()
+  }
+  function returnToStart() {
+    reset()
+    leaveLink()
+    year.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }
+  $('startMine').onclick = $('reset').onclick = returnToStart
+  window.addEventListener('hashchange', shared)
+  window.addEventListener('pagehide', reset)
+  function reflect() {
+    resetShare()
+    const full = $('include').checked
+    currentCard = cards.make(last, full)
+    paintYear($('poster'), last.year, currentCard)
+    $('description').textContent = cards.describe(currentCard)
+    $('scope').textContent = full
+      ? 'The link and image show the year, coverage label, counts and token mix above. Anyone with them can read those figures.'
+      : 'The link and image show only the year, coverage label and percentages. No dates, names or counts.'
+  }
+  $('include').onchange = reflect
+  $('copy').onclick = async () => {
+    if (!currentCard) return
+    const rev = revision
+    const url = app + currentCard.hash
+    try {
+      await navigator.clipboard.writeText(url)
+      if (rev === revision) $('copied').textContent = 'Link copied'
+    } catch {
+      if (rev !== revision) return
+      const input = $('manual')
+      input.hidden = false
+      input.value = url
+      input.focus()
+      input.select()
+      $('copied').textContent = 'Copy this link to share the card.'
+    }
+  }
+  $('save').onclick = () => {
+    if (!currentCard) return
+    const a = el('a')
+    a.download = 'OpenToken-' + currentCard.year + '-' + (currentCard.full ? 'totals' : 'mix') + '.png'
+    a.href = $('poster').toDataURL('image/png')
+    document.body.append(a)
+    a.click()
+    a.remove()
+  }
+  function drawMonths(summary) {
+    const list = months.map((label, i) => ({ label, i, total: 0, days: 0 }))
+    for (const [date, data] of Object.entries(summary.days)) {
+      const current = list[+date.slice(5, 7) - 1]
+      current.total += data.total
+      current.days++
+    }
+    const max = Math.max(...list.map((row) => row.total))
+    const chart = $('chart')
+    function highlight(i) {
+      const { label, total, days } = list[i]
+      for (const [key, node] of Array.from(chart.children).entries())
+        node.setAttribute('aria-pressed', String(i === key))
+      $('readout').textContent =
+        label +
+        ' · ' +
+        nf(total) +
+        ' tokens · ' +
+        days +
+        (days === 1 ? ' day' : ' days') +
+        (total === max ? ' · Peak' : '')
+    }
+    chart.replaceChildren(
+      ...list.map(({ label, i, total, days }) => {
+        const btn = el('button')
+        btn.type = 'button'
+        btn.setAttribute(
+          'aria-label',
+          label + ', ' + nf(total) + ' tokens on ' + days + (days === 1 ? ' day' : ' days'),
+        )
+        btn.title = label + ' · ' + nf(total) + ' tokens'
+        const bar = block(32, 164),
+          height = total ? Math.max(2, (total / max) * 164) : 0
+        bar.append(
+          rect(3, 0, 26, 164, '#f4f7fb'),
+          rect(3, 164 - height, 26, height, total === max ? '#144de2' : '#65a2f3'),
+        )
+        btn.append(bar, el('span', label.slice(0, 3)))
+        btn.onclick = () => highlight(i)
+        return btn
+      }),
+    )
+    highlight(list.findIndex((row) => row.total === max))
+  }
+  function totals(summary, ignored) {
+    const card = cards.make(summary, true),
+      { files, apps } = summary
+    const count = files.accepted + files.partial
+    const status = [
+      nf(count) + ' logs counted',
+      nf(files.duplicate) + ' repeats',
+      nf(files.skipped) + ' skipped',
+      nf(files.partial) + ' partial',
+      nf(ignored) + ' other files ignored',
+    ]
+    $('fileInfo').textContent =
+      status.join(' · ') +
+      '. Skips include logs outside the selected year, empty logs and files that couldn’t be read.'
+    $('apps').textContent =
+      'Codex · ' + nf(apps.codex.total) + ' tokens. Claude Code · ' + nf(apps.claude.total) + ' tokens.'
+    $('localLabel').textContent = summary.year + ' / SELECTED LOGS · UTC'
+    $('total').textContent = nf(card.total) + (card.total === 1 ? ' token' : ' tokens')
+    const pct = card.parts[0].percent
+    $('quick').textContent =
+      card.days +
+      (card.days === 1 ? ' active day' : ' active days') +
+      ' · ' +
+      nf(card.calls) +
+      (card.calls === 1 ? ' call' : ' calls') +
+      ' · ' +
+      pct +
+      ' from cache reads'
+    $('quality').hidden = !card.partial
+    $('quality').textContent = summary.limited
+      ? 'Partial count. A size or number limit was reached. Choose a smaller set for a more complete count.'
+      : 'Some files were skipped or had incomplete counts. See the daily details below.'
+    const strip = block(1000, 10)
+    let start = 0
+    $('breakdown').tBodies[0].replaceChildren(
+      ...card.parts.map((p) => {
+        const row = el('tr'),
+          title = el('td'),
+          icon = block(12, 12)
+        icon.append(rect(0, 0, 12, 12, p.color))
+        title.append(icon, p.title)
+        row.append(title, el('td', nf(p.tokens)), el('td', p.percent))
+        strip.append(rect(start, 0, p.tenths, 10, p.color))
+        start += p.tenths
+        return row
+      }),
+    )
+    $('ratios').replaceChildren(strip)
+    $('days').tBodies[0].replaceChildren(
+      ...Object.entries(summary.days).map(([date, data]) => {
+        const row = el('tr')
+        row.append(el('td', date), ...['total', 'read', 'output', 'count'].map((k) => el('td', nf(data[k]))))
+        return row
+      }),
+    )
+    drawMonths(summary)
+    $('include').checked = false
+    reflect()
+  }
+  function progress({ done, total, bytes }) {
+    $('progress').max = total || 1
+    $('progress').value = done
+    $('progressText').textContent =
+      nf(done) + ' of ' + nf(total) + ' logs · ' + nf(Math.ceil(bytes / 1048576)) + ' MiB'
+  }
+  function cancel() {
+    if (job) job.abort()
+    job = undefined
+    showPhase(last ? 'report' : 'pick')
+    window.scrollTo(0, 0)
+  }
+  $('cancel').onclick = cancel
+  async function read(files) {
+    if (!files.length) return
+    if (job) job.abort()
+    const controller = new AbortController()
+    job = controller
+    const batch = chosen.concat(files)
+    leaveLink()
+    progress({ done: 0, total: 0, bytes: 0 })
+    showNotice('')
+    showPhase('reading')
+    window.scrollTo(0, 0)
+    try {
+      if (!files.some((f) => /\.jsonl$/i.test(f.name))) {
+        cancel()
+        return showNotice('No .jsonl files found. Choose a log folder or specific session files.')
+      }
+      const response = await readYearFiles(batch, yearUsage(+year.value), {
+        signal: controller.signal,
+        progress,
+      })
+      if (controller !== job || response.aborted) return
+      const s = response.summary
+      s.limited = !!(s.limited || response.limited)
+      if (!Object.keys(s.days).length) {
+        cancel()
+        return showNotice(
+          s.limited
+            ? 'These logs exceeded a size or number limit. Try fewer, smaller files.'
+            : 'No readable Codex or Claude Code usage for ' +
+                year.value +
+                '. Check the year and the files you selected.',
+        )
+      }
+      last = s
+      totals(s, response.ignored)
+      // Keep only a bounded list of handles for combining a second explicit selection.
+      chosen = batch.filter((f) => /\.jsonl$/i.test(f.name)).slice(0, 20000)
+      job = undefined
+      showPhase('report')
+      $('total').focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    } catch {
+      if (controller !== job) return
+      reset()
+      showNotice('Couldn’t read these logs. Try a smaller selection in a recent browser.')
+    }
+  }
+  for (const [picker, what] of [
+    ['files', 'Files'],
+    ['folder', 'Folder'],
+  ]) {
+    const control = $(picker)
+    $('choose' + what).onclick = $('more' + what).onclick = () => control.click()
+    control.onchange = () => {
+      const files = Array.from(control.files)
+      control.value = ''
+      read(files)
+    }
+  }
+  cover()
+  shared()
+}
+reviewYear()
+
+</script>
+</body>
+</html>

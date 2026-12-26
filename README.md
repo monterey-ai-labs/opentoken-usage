@@ -1,4 +1,16 @@
-# How many of my coding tokens came from cache?
+# Your year in coding tokens
+
+[Make a card](https://opentoken2.vercel.app/year) or [download the ZIP](https://github.com/monterey-ai-labs/opentoken-usage/archive/refs/heads/main.zip), unzip it and open **public/year.html** offline. No install, account or uploads.
+
+1. Choose a UTC year and one or more local session logs. You can select a whole folder. Common locations are [~/.codex/sessions](https://github.com/openai/codex/blob/main/codex-rs/rollout/src/recorder.rs) and [~/.claude/projects](https://code.claude.com/docs/en/how-claude-code-works). On macOS press Command Shift G in the file picker and paste the path. Select only the logs you intend to read.
+2. Review the monthly chart, daily table and share of usage that came from cache. To combine both apps, add a second folder. The browser rereads your selection and checks for repeated calls. Clear releases the chosen files.
+3. If you want to share, preview the card first. The link and image show the year, coverage label and percentages rounded to tenths. Checking the box adds counts by token type, total tokens, active days and calls. The numbers are in the link fragment and anyone with it can read or edit them. No session names, prompts, per-day activity or account details are included.
+
+The year view uses only timestamped calls in your selection. A day with a reading counts once. It cannot measure hours, money or productivity. Codex balances and repeated calls with identical timestamps and counters are deduplicated. Claude replies are grouped by message ID, keeping the largest reading and the earliest valid date. Copied sessions with changed identifiers and dates can still overlap. Separate calls with identical counters and timestamps may appear as one.
+
+Only .jsonl files are read. Limits are 20,000 files and 16 GiB in a batch, 2 GiB per file, 8 MiB per line, 100,000 readings per file and 250,000 distinct calls overall. The page marks partial counts. Check skipped files and use a smaller selection when a limit is reached. The total only covers local logs you still have.
+
+## Check one session
 
 [Check one session](https://opentoken2.vercel.app/check) or [download the ZIP](https://github.com/monterey-ai-labs/opentoken-usage/archive/refs/heads/main.zip), unzip it and open **public/check.html** offline. No install, server or account.
 
@@ -23,7 +35,8 @@ With Node 22 or newer, from the repository root, run the following commands. No 
 ```sh
 node --test test/*.test.js
 node tools/build-check.mjs
-git diff --exit-code public/check.html
+node tools/build-year.mjs
+git diff --exit-code public/check.html public/year.html
 node tools/public-projects.mjs verify
 ```
 
