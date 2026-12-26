@@ -7,10 +7,12 @@ const template = read('./year-page.html')
 const icon = Buffer.from(read('../public/assets/opentoken-favicon.svg')).toString('base64')
 const js = [
   "'use strict';",
-  ...['usage', 'files', 'card'].map((key) =>
+  ...['usage', 'files', 'card', 'sky'].map((key) =>
     read('../src/year-' + key + '.mjs').replace(/^export (?=(?:async )?function )/gm, ''),
   ),
   read('./year-poster.js'),
+  read('./year-sky.js'),
+  read('./year-city.js'),
   read('./year-client.js'),
 ].join('\n')
 if (/<\/?script|<!--|-->/i.test(js)) throw Error('Unexpected tag in source')

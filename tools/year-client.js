@@ -18,12 +18,16 @@ function reviewYear() {
   const block = (w, h) =>
     geometry('svg', { viewBox: '0 0 ' + w + ' ' + h, preserveAspectRatio: 'none', 'aria-hidden': 'true' })
   const rect = (x, y, width, height, fill) => geometry('rect', { x, y, width, height, fill })
+  const city = yearCity($, months, app, returnToStart)
   const year = $('year')
   const current = new Date().getUTCFullYear()
   // Keep the launch year accessible across the new year.
   for (let y = 2027; y <= Math.min(2039, current); y++) year.prepend(new Option(String(y), String(y)))
   year.value = String(Math.min(2039, Math.max(2026, current)))
-  const cover = () => paintYear($('cover'), +year.value)
+  const cover = () => {
+    const illustration = yearSky().parse('#sky1.' + year.value + '.night.0.146dm79cgoae')
+    paintSky($('cover'), illustration, -1, true)
+  }
   const supportsFolder = 'webkitdirectory' in $('folder')
   $('chooseFolder').hidden = $('moreFolder').hidden = !supportsFolder
   if (!supportsFolder) $('chooseFiles').className = 'primary'
@@ -56,6 +60,7 @@ function reviewYear() {
     job = undefined
     last = undefined
     chosen = []
+    city.clear()
     resetShare()
     $('include').checked = false
     $('daily').open = false
@@ -82,7 +87,9 @@ function reviewYear() {
   }
   function shared() {
     const card = cards.parse(location.hash)
-    $('badHash').hidden = !location.hash || !!card
+    const skyline = city.shared(location.hash, !$('picker').hidden)
+    $('badHash').hidden = !location.hash || !!card || skyline
+    if (skyline && !$('picker').hidden) window.scrollTo(0, 0)
     $('received').hidden = !card || $('picker').hidden
     if (!card) {
       $('receivedText').textContent = ''
@@ -244,11 +251,15 @@ function reviewYear() {
     $('days').tBodies[0].replaceChildren(
       ...Object.entries(summary.days).map(([date, data]) => {
         const row = el('tr')
-        row.append(el('td', date), ...['total', 'read', 'output', 'count'].map((k) => el('td', nf(data[k]))))
+        row.append(
+          el('td', date),
+          ...['total', 'read', 'output', 'count'].map((k) => el('td', nf(data[k]))),
+        )
         return row
       }),
     )
     drawMonths(summary)
+    city.report(summary)
     $('include').checked = false
     reflect()
   }
