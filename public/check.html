@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-sdOA1E86d7F5uqP3MfvFrGucrrgSCUBRgD9Z684UO6U='; style-src 'sha256-hGnCkTyfq8MYeybWirGFxOYNPotSuxV51xvCbfIZNFQ='">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="See how much of a Codex or Claude Code session was cached input, new input or output. Check one local JSONL file in your browser, even offline.">
+  <link rel="icon" href="data:,">
+  <title>Check a session · OpenToken</title>
+  <style>
+    :root {
+      font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      color: #12203a;
+      background: #f7f9fd;
+      --blue: #1848dc;
+      --muted: #50617a;
+      --line: #dce4f0;
+      --green: #11684e;
+      --read: #2353e4;
+      --input: #008569;
+      --output: #8f51d2;
+      --write: #d57510;
+      --other: #697990;
+      -webkit-text-size-adjust: 100%;
+      letter-spacing: -.015em;
+    }
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body, p, h1, h2 { margin: 0 }
+    body {
+      min-height: 100vh;
+      padding: 0 28px;
+      background: linear-gradient(#fff 0%, #f6f9ff 540px, #f7f9fd 100%);
+    }
+    header, main, footer { margin: auto; max-width: 820px }
+    header, footer, .brand, .action, .private, .meta, .buttons, .local, .reset, a, summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header, footer, .meta, summary { justify-content: space-between }
+    header {
+      min-height: 76px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-size: 22px; letter-spacing: -.065em; font-weight: 760; gap: 5px; color: #101828 }
+    .brand svg { color: var(--blue) }
+    .local {
+      color: var(--green);
+      font-weight: 620;
+      font-size: 14px;
+      gap: 6px;
+    }
+    a.local { text-decoration:underline; text-underline-offset:3px; text-decoration-color:#8cbfae }
+    .intro { text-align: center; padding: 58px 0 32px }
+    h1 { line-height: 1.09; font-size: clamp(34px, 5.8vw, 52px); letter-spacing: -.055em }
+    .intro h1, .intro p { text-wrap: balance }
+    .intro p { margin: 15px auto 0; color: var(--muted); font-size: 18px }
+    button, a, summary {
+      color: var(--blue);
+      background: none;
+      border: none;
+      font: inherit;
+      font-weight: 640;
+      font-size: 15px;
+      letter-spacing: -.018em;
+      cursor: pointer;
+      text-decoration: none;
+      min-height: 44px;
+      border-radius: 9px;
+      padding: 0;
+    }
+    a:hover, summary:hover, .reset:hover { text-decoration: underline }
+    svg { flex-shrink: 0 }
+    :focus-visible:not(h1), textarea:focus { outline: 3px solid #6087ff; outline-offset: 4px }
+    #amount:focus { outline:none }
+    .action { padding: 0 18px; min-height: 48px; justify-content: center; background: var(--blue); color: white; border-radius: 12px }
+    .action:hover { background: #0f39b9 }
+    .action.secondary { color: var(--blue); background: #eaf0ff }
+    .action.secondary:hover { background: #dfe8ff }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: white;
+      box-shadow: 0 10px 28px rgba(30,61,126,.05), 0 2px 4px rgba(30,61,126,.03);
+    }
+    .picker { padding: 12px }
+    #target {
+      display: flex;
+      justify-content: center;
+      gap: clamp(20px,5vw,60px);
+      align-items: center;
+      min-height: 236px;
+      border: 1.5px dashed #b5c6e6;
+      border-radius: 16px;
+      background: linear-gradient(114deg,#f4f8ff,#fafcff 74%);
+    }
+    .dragging .picker, .dragging #report, .dragging #busy { outline: 3px solid var(--blue); outline-offset: 4px }
+    #paper { width: 180px; height: auto }
+    #choose { font-size: 17px; min-height: 52px; padding: 0 23px }
+    .drop { color: var(--muted); font-size: 14px; text-align: center; margin-top: 11px }
+    .private {
+      margin: 22px 0 26px;
+      justify-content: center;
+      font-size: 15px;
+      color: var(--muted);
+    }
+    .private svg { color: var(--green) }
+    #issue { text-align: center; font-size: 15px; margin-top: 14px; color: #a72c28 }
+    #busy { padding: 50px; text-align: center }
+    #busy h1 { font-size: 30px }
+    progress { margin: 22px auto 12px; display:block; max-width:100%; width: 300px; height: 10px; accent-color: var(--blue) }
+    #busy button { padding: 0 18px }
+    #report { margin-top: 28px; padding: 22px 36px 30px }
+    .meta { font-size: 15px; font-weight: 630; color: var(--muted) }
+    .reset { color: var(--muted); font-size: 14px; gap: 5px }
+    #amount {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 12px;
+      margin: 6px 0 26px;
+      line-height: 1.12;
+    }
+    #total { font-size: clamp(42px,7vw,62px); font-weight: 710; letter-spacing: -.055em; overflow-wrap: anywhere }
+    .large #total { font-size: clamp(21px,6vw,50px) }
+    #unit { font-size: 21px; font-weight: 590; color: var(--muted); letter-spacing: -.035em }
+    #warning { background:#fff5df; color:#784606; padding: 12px 15px; margin: 0 0 16px; font-size:14px; border-radius:10px }
+    #visual {
+      display: grid;
+      grid-template-columns: minmax(160px, 29%) minmax(0, 1fr);
+      align-items: center;
+      gap: 36px;
+    }
+    .chart { position: relative; width:100%; max-width:214px; margin: auto; text-align: center }
+    .chart svg { display:block; width:100%; height:auto }
+    .center { position:absolute; inset:0; display:grid; place-content:center; gap:3px }
+    #part { font-size: clamp(27px,4.3vw,39px); letter-spacing:-.06em; font-weight:720; line-height:1 }
+    #kind { font-size:14px; font-weight:570; color:var(--muted) }
+    table { width:100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+    th { font-weight:550; text-align:left }
+    td { text-align:right; font-weight:650; letter-spacing:-.02em }
+    th,td { padding:11px 0 }
+    tr + tr > * { border-top:1px solid var(--line) }
+    tbody td:last-child { width:64px; color:var(--muted); font-size:14px; font-weight:500 }
+    tbody th::before { content:""; display:inline-block; height:11px; width:11px; border-radius:4px; margin-right:9px }
+    #read th::before { background:var(--read) }
+    #input th::before { background:var(--input) }
+    #write th::before { background:var(--write) }
+    #output th::before { background:var(--output) }
+    #other th::before { background:var(--other) }
+    #meaning {
+      font-size:15px;
+      line-height:1.5;
+      padding: 13px 16px;
+      border-radius: 12px;
+      color:#2c456b;
+      background:#f2f6fe;
+      margin-top:22px;
+    }
+    .buttons { flex-wrap:wrap; gap:12px; margin-top:22px }
+    #copyNotice { color:var(--green); font-size:14px; font-weight:620 }
+    #copyNotice:empty { display:none }
+    textarea { display:block; font:inherit; width:100%; resize:vertical; padding:12px; margin-top:12px; border:1px solid var(--line); border-radius:12px; color:inherit }
+    details { font-size:15px; line-height:1.53; color:var(--muted); border-top:1px solid var(--line) }
+    summary { color:#243752; list-style:none; min-height:54px }
+    summary::-webkit-details-marker { display:none }
+    summary::after { content:"+"; font-size:21px; color:var(--muted); font-weight:430 }
+    details[open] summary::after { content:"−" }
+    details p { max-width:68ch; margin-bottom:14px }
+    footer { border-top:1px solid var(--line); color:var(--muted); padding:14px 0 24px; font-size:14px }
+    footer a { font-size:14px; gap:3px }
+    .sr { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    @media (max-width:700px) {
+      body { padding:0 18px }
+      header { min-height:63px }
+      .brand { font-size:20px }
+      .local { font-size:13px }
+      .intro { padding:36px 0 24px }
+      .intro p { font-size:16px; max-width:34ch; margin-top:12px }
+      #target { flex-direction:column; padding:17px 0 22px; gap:12px }
+      #paper { width:128px }
+      #choose { font-size:16px; min-height:48px; padding:0 18px }
+      .private { font-size:14px; align-items:flex-start; margin:18px auto 22px; max-width:36ch }
+      .private svg { margin-top:1px }
+      #report { margin-top:18px; padding:10px 20px 20px; border-radius:20px }
+      #visual { gap:10px; grid-template-columns:minmax(0,1fr) }
+      #amount { gap:3px 8px; margin:2px 0 18px }
+      #unit { font-size:18px }
+      .meta { font-size:14px }
+      .chart { width:156px }
+      .center { gap:4px }
+      #kind { font-size:12px }
+      tbody th { font-size:15px }
+      td,th { padding:8px 0 }
+      #meaning { margin-top:10px; font-size:14px; padding:11px 12px }
+      .buttons { margin-top:14px; gap:8px }
+      .buttons .action { flex:1; min-height:44px; font-size:14px; padding:0 9px }
+      #copyNotice:not(:empty) { flex-basis:100% }
+      .large td:last-child { display:none }
+      .large td { font-size:13px }
+    }
+    @media (max-width:370px) {
+      body { padding:0 12px }
+      header { min-height:56px }
+      .intro { padding-top:28px }
+      #paper { width:108px }
+      .picker { padding:8px }
+      .private { font-size:13px; gap:6px }
+      #report { padding:6px 13px 15px }
+      #total { font-size:35px }
+      #unit { font-size:16px }
+      .chart { width:134px }
+      #kind { font-size:11px }
+      .buttons .action { font-size:13px; padding:0 6px }
+      tbody th,td { font-size:14px }
+      tbody td:last-child { width:48px; font-size:13px }
+      tbody th::before { margin-right:6px; width:9px; height:9px; border-radius:3px }
+      .large tbody th { font-size:12px }
+      .large td { font-size:12px }
+      footer { font-size:13px }
+    }
+    @media (pointer:coarse) { .drop { display:none } }
+    @media (max-width:390px) and (max-height:640px) {
+      header { min-height:48px }
+      #report { margin-top:10px }
+      .reset { min-height:36px }
+      #amount { margin-bottom:10px }
+      .chart { width:110px }
+      #part { font-size:21px }
+      #kind { font-size:10px }
+      td,th { padding:6px 0 }
+      #meaning { font-size:13px; padding:9px 10px }
+      .buttons { margin-top:10px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="7 7 50 50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 10H54V54H10Z"/>
+        <path d="M21 10C21 25 27 39 21 54M32 10C32 25 40 39 32 54M43 10C43 25 49 39 43 54"/>
+        <path d="M10 21C25 21 39 15 54 21M10 32C25 32 39 24 54 32M10 43C25 43 39 37 54 43"/>
+      </svg>opentoken
+    </div>
+    <a class="local" id="save" download="OpenToken-Usage.html" href="/check" rel="noreferrer" referrerpolicy="no-referrer">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2V13M5 8L10 13L15 8M3 13V17H17V13"/></svg>
+      Save tool offline
+    </a>
+    <span id="offline" class="local" hidden>
+      <svg width="16" height="17" viewBox="0 0 20 21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="9" width="14" height="10" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3M10 13v2" stroke-linecap="round"/></svg>
+      Works offline
+    </span>
+  </header>
+  <main>
+    <input type="file" id="file" accept=".jsonl" hidden>
+    <p class="sr" id="announce" role="status"></p>
+    <section id="start">
+      <div class="intro">
+        <h1>Where did your tokens go?</h1>
+        <p>See the breakdown for one Codex or Claude Code session.</p>
+      </div>
+      <div class="card picker">
+        <div id="target">
+          <svg id="paper" viewBox="0 0 200 158" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="rotate(-17 93 115)"><rect x="48" y="23" width="88" height="112" rx="10" fill="#dce5ff" stroke="#789aef" stroke-width="2"/><path d="M64 47H119M64 61H119M64 75H104" stroke="#9ab4f9" stroke-width="5"/></g>
+            <g transform="rotate(17 101 115)"><rect x="63" y="22" width="88" height="112" rx="10" fill="#cef0e7" stroke="#67bca4" stroke-width="2"/><path d="M77 46H133M77 60H133" stroke="#81cdb3" stroke-width="5"/></g>
+            <path d="M57 36Q57 25 68 25H116L143 52V130Q143 141 132 141H68Q57 141 57 130Z" fill="#fff" stroke="#1c4ed1" stroke-width="2.6"/>
+            <path d="M116 25V44Q116 52 124 52H143" fill="#e6edff" stroke="#1c4ed1" stroke-width="2.6"/>
+            <path d="M74 75H103M74 90H91M74 105H112M74 120H86" stroke="#2452e1" stroke-width="7"/>
+            <path d="M115 75H127M103 90H127M98 120H116" stroke="#009271" stroke-width="7"/>
+            <path d="M75 48H95" stroke="#9960e0" stroke-width="7"/>
+          </svg>
+          <div>
+            <button type="button" class="action" id="choose">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 19V5a2 2 0 0 1 2-2h5l3 3h8q2 0 2 2v2M2 19l3-9h18l-3 9q-.5 1-2 1H4q-2 0-2-1Z"/></svg>
+              Choose a JSONL file
+            </button>
+            <p class="drop">or drop one here</p>
+          </div>
+        </div>
+        <p id="issue" role="alert" hidden></p>
+      </div>
+      <noscript><p>Open this file with JavaScript enabled to read a session locally.</p></noscript>
+    </section>
+    <section class="card" id="busy" hidden>
+      <h1>Reading locally…</h1>
+      <progress id="progress" max="1" value="0" aria-label="File read"></progress>
+      <button type="button" id="cancel">Cancel</button>
+    </section>
+    <section id="report" class="card" hidden>
+      <div class="meta">
+        <span id="session"></span>
+        <button type="button" id="clear" class="reset">Clear
+          <svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3L13 13M3 13L13 3"/></svg>
+        </button>
+      </div>
+      <h1 id="amount" tabindex="-1"><span id="total"></span> <span id="unit"></span></h1>
+      <p id="warning" hidden>Partial count. Some readings were incomplete or missing. A zero means no tokens were reported for that category.</p>
+      <div id="visual">
+        <div class="chart" aria-hidden="true">
+          <svg viewBox="0 0 210 210" fill="none" stroke-width="27">
+            <circle cx="105" cy="105" r="88" stroke="#e6ebf3"/>
+            <g id="arcs" transform="rotate(-90 105 105)"></g>
+          </svg>
+          <div class="center"><span id="part"></span><span id="kind"></span></div>
+        </div>
+        <table aria-label="Token breakdown">
+          <thead class="sr"><tr><th>Category</th><th>Tokens</th><th>Share of total</th></tr></thead>
+          <tbody>
+            <tr id="read"><th scope="row">Cached input</th><td></td><td></td></tr>
+            <tr id="input"><th scope="row">New input</th><td></td><td></td></tr>
+            <tr id="write"><th scope="row">Cache writes</th><td></td><td></td></tr>
+            <tr id="output"><th scope="row">Output</th><td></td><td></td></tr>
+            <tr id="other"><th scope="row">Unclassified</th><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="meaning"></p>
+      <div class="buttons">
+        <button type="button" id="copy" class="action">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M13 4V3q0-1-1-1H4Q2 2 2 4V12q0 1 2 1"/></svg>Copy totals
+        </button>
+        <button type="button" id="another" class="action secondary">Choose another</button>
+        <span id="copyNotice" role="status"></span>
+      </div>
+      <textarea id="manual" rows="6" hidden readonly spellcheck="false" autocomplete="off" aria-label="Select and copy totals"></textarea>
+    </section>
+    <p class="private">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L17 5V10Q17 15 10 18Q3 15 3 10V5Z"/><path d="M7 10L9 12L13 8"/></svg>
+      This page reads your file in this tab. It never uploads or saves it.
+    </p>
+    <details>
+      <summary>How do I find a session?</summary>
+      <p>Search your computer for files ending in <strong>.jsonl</strong>. Include hidden folders and sort by date. Choose a single session you recognize from Codex or Claude Code.</p>
+      <p>Session logs can contain private conversations and code. Keep the file on your device. The copy button includes only token totals.</p>
+    </details>
+    <details>
+      <summary>What do these numbers mean?</summary>
+      <p>New input is counted separately from cache reads. Claude Code also reports cache writes. Codex doesn’t give a separate write count. Output includes any reasoning tokens already counted by the model.</p>
+      <p>The reader skips repeated Codex usage updates and counts each Claude Code reply once. Tokens without a breakdown appear as unclassified.</p>
+      <p>Each percentage is a rounded share of the tokens counted here.</p>
+    </details>
+  </main>
+  <footer>
+    <a href="https://github.com/monterey-ai-labs/opentoken-usage" rel="noreferrer noopener" referrerpolicy="no-referrer">GitHub source
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12L12 4M5 4H12V11"/></svg>
+    </a>
+    <a href="https://opentoken2.vercel.app/tokens" rel="noreferrer noopener" referrerpolicy="no-referrer">How we count online
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12L12 4M5 4H12V11"/></svg>
+    </a>
+  </footer>
+  <script>
+    'use strict'
+    ;(() => {
+      const newSession = (() => {
+        // One caller-selected session, one decoded JSONL line at a time. The caller
+// handles I/O. Only fixed labels and integer counts leave this module.
+const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+const fields = ['input', 'read', 'write', 'output', 'other', 'total']
+
+function amount(n) {
+  if (!Number.isSafeInteger(n) || n < 0) throw Error()
+  return n
+}
+
+function identifier(id) {
+  if (typeof id !== 'string' || id.length > 256 || !id.trim()) throw Error()
+  return id
+}
+
+// Codex input already includes cache hits. Reasoning is part of output.
+// An absent breakdown leaves the corresponding reported tokens unclassified.
+function codexReading(u) {
+  if (u == null) return null
+  if (!record(u)) throw Error()
+  const {
+    input_tokens: all,
+    cached_input_tokens: cached,
+    output_tokens: out,
+    reasoning_output_tokens: reasoning,
+    total_tokens: total,
+  } = u
+  for (const n of [all, cached, out, reasoning, total]) if (n != null) amount(n)
+  if ((all != null && cached > all) || (out != null && reasoning > out)) throw Error()
+  if (total == null) return null
+  if (all != null && out != null && all + out !== total) throw Error()
+  if ((all ?? cached ?? 0) + (out ?? reasoning ?? 0) > total) throw Error()
+  const input = all != null && cached != null ? all - cached : 0
+  const read = cached ?? 0
+  const output = out ?? 0
+  return {
+    input,
+    read,
+    write: 0,
+    output,
+    other: total - input - read - output,
+    total,
+    incomplete: all == null || cached == null || out == null,
+  }
+}
+
+// Claude's input, cache reads and cache writes are disjoint. Nested cache
+// durations and other per-feature details are already part of these numbers.
+function claudeReading(u) {
+  if (!record(u)) throw Error()
+  const parts = [u.input_tokens, u.cache_read_input_tokens, u.cache_creation_input_tokens, u.output_tokens]
+  const [input, read, write, output] = parts.map((n) => amount(n ?? 0))
+  return {
+    input,
+    read,
+    write,
+    output,
+    other: 0,
+    total: amount(input + read + write + output),
+    incomplete: parts.some((n) => n == null),
+  }
+}
+
+function sessionUsage() {
+  const replies = new Map()
+  const sums = { input: 0, read: 0, write: 0, output: 0, other: 0, total: 0 }
+  let source, session, result
+  let seen = false,
+    partial = false,
+    previous = 0,
+    count = 0
+
+  function fail(status) {
+    result = Object.freeze({ status })
+    replies.clear()
+    session = undefined
+    return false
+  }
+
+  function identify(app, id) {
+    if (source && source !== app) return fail('mixed')
+    source = app
+    if (id != null) {
+      const next = identifier(id)
+      if (session && session !== next) return fail('mixed')
+      session = next
+    }
+    return true
+  }
+
+  function add(reading) {
+    for (const key of fields) sums[key] = amount(sums[key] + reading[key])
+    count++
+  }
+
+  function codex(info) {
+    // A token_count with null info can be a rate-limit update only.
+    if (info === null) return
+    if (info !== undefined && !record(info)) throw Error()
+    const running = codexReading(info?.total_token_usage)
+    const last = codexReading(info?.last_token_usage)
+    if (running && last && last.total > running.total) throw Error()
+    if (running?.total === previous) return
+    if (!running || !last?.total || running.total < previous) {
+      partial = true
+      return
+    }
+    // Never charge the running balance itself. A fork can start with its
+    // parent's usage, and repeated reports can include the same last call.
+    const delta = running.total - previous
+    if (last.total > delta) throw Error()
+    if (last.total < delta || last.incomplete) partial = true
+    previous = running.total
+    add(last)
+  }
+
+  function claude(message) {
+    if (!record(message) || (message.role != null && message.role !== 'assistant')) throw Error()
+    if (message.id == null || message.usage == null) {
+      partial = true
+      return
+    }
+    const id = identifier(message.id)
+    const next = claudeReading(message.usage)
+    const old = replies.get(id)
+    if (!old && replies.size >= 100000) return fail('limit')
+    // A streamed reply can span many lines. Keep one whole snapshot, never
+    // independent per-field maxima, which can exceed every reported total.
+    if (!old || next.total > old.total || (next.total === old.total && old.incomplete))
+      replies.set(id, next)
+  }
+
+  function line(text) {
+    if (result) return false
+    if (typeof text !== 'string') return fail('invalid')
+    if (text.length > 8 * 1024 * 1024) return fail('limit')
+    try {
+      text = text.trim()
+      if (!text) return true
+      seen = true
+      const row = JSON.parse(text)
+      if (!record(row)) return fail('invalid')
+      if (row.type === 'session_meta') {
+        if (!record(row.payload)) return fail('invalid')
+        return identify('codex', row.payload.id)
+      }
+      if (row.type === 'event_msg' && row.payload?.type === 'token_count') {
+        if (identify('codex')) codex(row.payload.info)
+      } else if (row.type === 'assistant') {
+        if (identify('claude', row.sessionId)) claude(row.message)
+      }
+      return !result
+    } catch {
+      // Parse errors can include private snippets. Never return the error.
+      return fail('invalid')
+    }
+  }
+
+  function finish() {
+    if (result) return result
+    try {
+      for (const reading of replies.values()) {
+        if (reading.incomplete) partial = true
+        if (reading.total) add(reading)
+      }
+      if (!count) fail(seen && !source ? 'unsupported' : 'empty')
+      else result = Object.freeze({ status: partial ? 'partial' : 'ok', source, count, ...sums })
+    } catch {
+      fail('invalid')
+    }
+    replies.clear()
+    session = undefined
+    return result
+  }
+
+  return { line, finish }
+}
+        return sessionUsage
+      })()
+
+      const byId = (id) => document.getElementById(id)
+      const format = (n) => n.toLocaleString('en-US')
+      const keys = ['read', 'input', 'write', 'output', 'other']
+      const labels = {
+        read: 'Cached input',
+        input: 'New input',
+        write: 'Cache writes',
+        output: 'Output',
+        other: 'Unclassified',
+      }
+      const context = {
+        read: 'Cache reads count earlier input again. A short follow-up can reuse a long conversation.',
+        input: 'New input can include instructions, code and tool results as well as what you typed.',
+        write:
+          'Claude Code counted input written to the cache. Later turns can reuse that input as cache reads.',
+        output:
+          'Output is what the model generated. Reasoning tokens already included in output count only once.',
+        other:
+          'The log reported a total without all of the details. Tokens that couldn’t be assigned to a category are shown separately.',
+      }
+      const errors = {
+        choose: 'Choose one session file ending in .jsonl.',
+        empty: 'No usable token counts found. Try a session that includes a completed reply.',
+        unsupported: 'No Codex or Claude Code readings found. Choose a session log from either app.',
+        mixed: 'This file contains multiple sessions. Choose one session at a time.',
+        invalid: 'The file contains invalid JSON or inconsistent counts. Try an intact session log.',
+        limit: 'A line is too long or the session contains too many replies. Try a shorter session.',
+        read: 'This browser couldn’t read the file. Try a local UTF-8 file in a modern browser.',
+      }
+      let revision = 0
+      let activeReader = null
+      let totals = ''
+
+      function clear() {
+        revision++
+        if (activeReader) activeReader.cancel().catch(() => {})
+        activeReader = null
+        totals = ''
+        byId('file').value = ''
+        byId('manual').value = ''
+        byId('manual').hidden = true
+        byId('warning').hidden = true
+        byId('issue').hidden = true
+        byId('progress').value = 0
+        for (const id of [
+          'total',
+          'unit',
+          'session',
+          'part',
+          'kind',
+          'meaning',
+          'arcs',
+          'copyNotice',
+          'issue',
+          'announce',
+        ])
+          byId(id).replaceChildren()
+        for (const td of document.querySelectorAll('td')) td.textContent = ''
+        for (const key of keys) byId(key).hidden = false
+        byId('report').classList.remove('large')
+        byId('report').hidden = true
+        byId('busy').hidden = true
+        byId('start').hidden = false
+      }
+
+      function reset() {
+        clear()
+        byId('choose').focus()
+      }
+
+      function problem(key) {
+        reset()
+        byId('issue').hidden = false
+        byId('issue').textContent = errors[key] || errors.read
+      }
+
+      // Keep only an unfinished line. Decode in small blocks even when the
+      // browser supplies one very large chunk. Yield so Cancel remains usable.
+      async function read(file, version) {
+        const check = newSession()
+        const maxLine = 8 * 1024 * 1024
+        const decoder = new TextDecoder('utf-8', { fatal: true })
+        const reader = (activeReader = file.stream().getReader())
+        let tail = ''
+        let bytes = 0
+        let last = performance.now()
+        try {
+          for (;;) {
+            const { value, done } = await reader.read()
+            if (version !== revision) return
+            if (done) {
+              tail += decoder.decode()
+              if (tail) check.line(tail)
+              return check.finish()
+            }
+            for (let i = 0; i < value.length; i += 65536) {
+              const block = value.subarray(i, i + 65536)
+              const text = decoder.decode(block, { stream: true })
+              let from = 0
+              for (;;) {
+                const end = text.indexOf('\n', from)
+                const length = (end < 0 ? text.length : end) - from
+                if (tail.length + length > maxLine) return { status: 'limit' }
+                if (end < 0) {
+                  tail += text.slice(from)
+                  break
+                }
+                if (!check.line(tail + text.slice(from, end))) return check.finish()
+                tail = ''
+                from = end + 1
+              }
+              bytes += block.length
+              if (performance.now() - last > 35) {
+                byId('progress').value = bytes / file.size
+                await new Promise((resolve) => setTimeout(resolve, 0))
+                if (version !== revision) return
+                last = performance.now()
+              }
+            }
+          }
+        } finally {
+          if (activeReader === reader) activeReader = null
+          reader.cancel().catch(() => {})
+          reader.releaseLock()
+        }
+      }
+
+      function percent(part, total) {
+        const n = Math.round((100 * part) / total)
+        if (n === 0 && part) return '<1%'
+        if (n === 100 && part !== total) return '>99%'
+        return n + '%'
+      }
+
+      function show(data) {
+        if (data.status !== 'ok' && data.status !== 'partial') return problem(data.status)
+        const partial = data.status === 'partial'
+        const codex = data.source === 'codex'
+        const count = data.count
+        const total = data.total
+        byId('session').textContent =
+          (codex ? 'Codex' : 'Claude Code') +
+          ' · ' +
+          format(count) +
+          (codex ? (count === 1 ? ' reading' : ' readings') : count === 1 ? ' reply' : ' replies')
+        byId('unit').textContent = partial ? 'tokens counted' : total === 1 ? 'token' : 'tokens'
+        byId('total').textContent = format(total)
+        byId('report').classList.toggle('large', total >= 1000000000)
+        byId('warning').hidden = !partial
+        // Whitelist what can be rendered or copied. No session data, file
+        // attributes or error text is interpolated into markup.
+        const lines = [(partial ? 'Partial token count ' : 'Total tokens ') + format(total)]
+        let largest = keys[0]
+        let start = 0
+        for (const key of keys) {
+          const row = byId(key)
+          const n = data[key]
+          row.hidden = (key === 'write' && codex) || (key === 'other' && n === 0)
+          if (row.hidden) continue
+          lines.push(labels[key] + ' ' + format(n))
+          row.cells[1].textContent = format(n)
+          row.cells[2].textContent = percent(n, total)
+          if (!n) continue
+          if (n > data[largest]) largest = key
+          const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+          arc.setAttribute('cx', 105)
+          arc.setAttribute('cy', 105)
+          arc.setAttribute('r', 88)
+          arc.setAttribute('pathLength', 100)
+          arc.setAttribute('stroke', 'var(--' + key + ')')
+          arc.setAttribute('stroke-dasharray', (100 * n) / total + ' 100')
+          arc.setAttribute('stroke-dashoffset', (-100 * start) / total)
+          byId('arcs').appendChild(arc)
+          start += n
+        }
+        totals = lines.join('\n')
+        byId('part').textContent = percent(data[largest], total)
+        byId('kind').textContent = labels[largest]
+        byId('meaning').textContent = context[largest]
+        byId('busy').hidden = true
+        byId('report').hidden = false
+        byId('announce').textContent = lines[0]
+        byId('amount').focus({ preventScroll: true })
+        window.scrollTo(0, 0)
+      }
+
+      async function choose(files) {
+        const file = files.length === 1 ? files[0] : null
+        clear()
+        const version = revision
+        if (!file || !/\.jsonl$/i.test(file.name)) return problem('choose')
+        byId('start').hidden = true
+        byId('busy').hidden = false
+        byId('announce').textContent = 'Reading locally'
+        byId('cancel').focus()
+        try {
+          const data = await read(file, version)
+          if (version === revision) show(data)
+        } catch {
+          if (version === revision) problem('read')
+        }
+      }
+
+      async function copy() {
+        if (!totals) return
+        const version = revision
+        try {
+          await navigator.clipboard.writeText(totals)
+          if (revision !== version) return
+          byId('copyNotice').textContent = 'Totals copied'
+          byId('manual').value = ''
+          byId('manual').hidden = true
+        } catch {
+          if (revision !== version) return
+          byId('copyNotice').textContent = 'Select and copy these totals.'
+          byId('manual').hidden = false
+          byId('manual').value = totals
+          byId('manual').focus()
+          byId('manual').select()
+        }
+      }
+
+      // Download the original static file, never the populated document.
+      if (location.protocol === 'file:') {
+        byId('save').hidden = true
+        byId('offline').hidden = false
+      }
+      for (const id of ['choose', 'another']) byId(id).onclick = () => byId('file').click()
+      for (const id of ['clear', 'cancel']) byId(id).onclick = reset
+      byId('copy').onclick = copy
+      byId('file').onchange = (e) => choose(e.target.files)
+      window.addEventListener('pagehide', clear)
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault()
+        if (e.dataTransfer?.types.includes('Files')) document.body.classList.add('dragging')
+      })
+      window.addEventListener('dragleave', (e) => {
+        if (!e.relatedTarget) document.body.classList.remove('dragging')
+      })
+      window.addEventListener('drop', (e) => {
+        e.preventDefault()
+        document.body.classList.remove('dragging')
+        choose(e.dataTransfer?.files || [])
+      })
+    })()
+  </script>
+</body>
+</html>
