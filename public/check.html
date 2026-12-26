@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-sdOA1E86d7F5uqP3MfvFrGucrrgSCUBRgD9Z684UO6U='; style-src 'sha256-hGnCkTyfq8MYeybWirGFxOYNPotSuxV51xvCbfIZNFQ='">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-fQBbDIRzofP2sJrD46RhCrOKdHLeS/Pd7gaYcITSXMc='; style-src 'sha256-cEg9X8tvuvnak+OHz6dthh8bYPSKHiUUcJgKUIeFKS0='">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="See how much of a Codex or Claude Code session was cached input, new input or output. Check one local JSONL file in your browser, even offline.">
+  <meta name="description" content="Check a Codex or Claude Code session on your device. Compare two runs with and without cache reads or copy a table for a code review.">
+  <meta property="og:title" content="How many tokens came from cache? · OpenToken">
+  <meta property="og:description" content="Compare two coding sessions with and without cache reads. Your logs stay on your device.">
   <link rel="icon" href="data:,">
   <title>Check a session · OpenToken</title>
   <style>
@@ -235,6 +237,55 @@
       #meaning { font-size:13px; padding:9px 10px }
       .buttons { margin-top:10px }
     }
+        #sample { display:block; margin:10px auto 0 }
+    #pair, #send { padding:22px 36px 30px; margin-top:24px }
+    #difference { margin-top:12px; font-size:clamp(28px,5vw,44px); overflow-wrap:anywhere }
+    #pairContext { font-size:18px; margin-top:8px; color:var(--muted) }
+    #pairToggle { display:inline-flex; cursor:pointer; min-height:46px; margin:12px 0; align-items:center; gap:9px; font-size:15px; font-weight:600 }
+    #pairToggle input { margin:0; width:18px; height:18px; cursor:pointer; accent-color:var(--blue) }
+    #bars { display:grid; gap:18px }
+    #bars div div { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:3px 16px; font-size:17px; font-weight:600 }
+    #bars b { font-variant-numeric:tabular-nums; letter-spacing:-.02em; font-size:21px }
+    #bars svg { display:block; width:100%; height:20px; border-radius:5px; margin:5px 0; background:#f1f4fa }
+    #bars p, #pairNote, #scope { font-size:14px; color:var(--muted); line-height:1.55 }
+    #pairNote, #received { background:#f3f6ff; color:#374867; border-radius:10px; padding:12px 14px; margin:18px 0 12px; font-size:14px }
+    #received { margin:6px 0 16px }
+    .swap { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin-top:16px }
+    #newPair, #previewMd { margin:0 4px }
+    #pair table { margin-top:22px; table-layout:fixed; font-size:15px }
+    #pair th:first-child { width:34% }
+    #pairRows th::before { display:none }
+    #pair th:not(:first-child) { text-align:right }
+    #pairRows td { width:auto; color:inherit; font-size:inherit; font-weight:620; padding-left:8px; overflow-wrap:anywhere }
+    #pairRows tr:nth-last-child(3) { border-top:2px solid var(--line) }
+    #pair thead, #pairRows tr:last-child { color:var(--muted) }
+    #send { margin-top:16px }
+    #send h2 { font-size:24px; letter-spacing:-.035em }
+    #scope { margin-top:5px; max-width:70ch }
+    #sendNotice:not(:empty) { margin-top:10px; color:var(--green); font-size:14px }
+    #addError { padding:12px; color:#962a24; margin-top:8px; font-weight:600; text-align:center }
+    #shareText { font:13px/1.5 ui-monospace,monospace; white-space:pre-wrap }
+    @media (max-width:700px) {
+      #pair, #send { padding:12px 18px 20px; margin-top:16px; border-radius:18px }
+      #pairContext { font-size:16px }
+      #pairToggle { margin:8px 0 }
+      #bars div div { font-size:15px }
+      #bars b { font-size:17px }
+      #bars svg { height:15px }
+      .swap { gap:4px 10px }
+      .swap .action { padding:0 12px; font-size:14px; min-height:44px }
+      #pair table, #pairRows th { font-size:14px }
+      #pair th { overflow-wrap:anywhere }
+      #send h2 { font-size:21px }
+      #report .buttons #addRun { flex-basis:100% }
+    }
+    @media (max-width:370px) {
+      #pair, #send { padding:8px 12px 16px }
+      #pair table, #pairRows th { font-size:13px }
+      #bars b { font-size:16px }
+      #send .action { padding:0 9px; font-size:13px }
+    }
+
   </style>
 </head>
 <body>
@@ -261,7 +312,7 @@
     <section id="start">
       <div class="intro">
         <h1>Where did your tokens go?</h1>
-        <p>See the breakdown for one Codex or Claude Code session.</p>
+        <p>Check a Codex or Claude Code session. Add a second run to compare them with and without cache reads.</p>
       </div>
       <div class="card picker">
         <div id="target">
@@ -284,6 +335,7 @@
         </div>
         <p id="issue" role="alert" hidden></p>
       </div>
+      <button type="button" id="sample">Try the two Tiny Golf runs →</button>
       <noscript><p>Open this file with JavaScript enabled to read a session locally.</p></noscript>
     </section>
     <section class="card" id="busy" hidden>
@@ -298,6 +350,7 @@
           <svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3L13 13M3 13L13 3"/></svg>
         </button>
       </div>
+      <p id="received" hidden>These counts came from a shared link. Anyone can edit them.</p>
       <h1 id="amount" tabindex="-1"><span id="total"></span> <span id="unit"></span></h1>
       <p id="warning" hidden>Partial count. Some readings were incomplete or missing. A zero means no tokens were reported for that category.</p>
       <div id="visual">
@@ -321,7 +374,8 @@
       </div>
       <p id="meaning"></p>
       <div class="buttons">
-        <button type="button" id="copy" class="action">
+        <button type="button" id="addRun" class="action">Compare a second run</button>
+        <button type="button" id="copy" class="action secondary">
           <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M13 4V3q0-1-1-1H4Q2 2 2 4V12q0 1 2 1"/></svg>Copy totals
         </button>
         <button type="button" id="another" class="action secondary">Choose another</button>
@@ -329,17 +383,53 @@
       </div>
       <textarea id="manual" rows="6" hidden readonly spellcheck="false" autocomplete="off" aria-label="Select and copy totals"></textarea>
     </section>
+    <section id="pair" class="card" hidden>
+      <div class="meta">
+        <span>SESSION COMPARISON</span>
+        <button type="button" class="reset" id="pairClear">Clear</button>
+      </div>
+      <h1 id="difference" tabindex="-1"></h1>
+      <p id="pairContext"></p>
+      <label id="pairToggle"><input type="checkbox" id="withReads" checked> Include cache reads</label>
+      <div id="bars" aria-live="polite"></div>
+      <p id="pairNote"></p>
+      <div class="swap">
+        <button type="button" class="action secondary" id="replaceA">Replace A</button>
+        <button type="button" class="action secondary" id="replaceB">Replace B</button>
+        <button type="button" id="newPair">Use my own files</button>
+      </div>
+      <div class="pairTable">
+        <table aria-label="Token counts in each run">
+          <thead><tr><th>Tokens</th><th>A</th><th>B</th></tr></thead>
+          <tbody id="pairRows"></tbody>
+        </table>
+      </div>
+    </section>
+    <p id="addError" role="alert" hidden></p>
+    <section id="send" class="card" hidden>
+      <h2>Share the numbers</h2>
+      <p id="scope"></p>
+      <div class="swap">
+        <button id="link" class="action" type="button">Copy link</button>
+        <button id="md" class="action secondary" type="button">Copy Markdown</button>
+        <button id="previewMd" type="button" aria-expanded="false">Preview table</button>
+      </div>
+      <p id="sendNotice" role="status"></p>
+      <textarea id="shareText" rows="7" readonly hidden spellcheck="false" aria-label="Share text" autocomplete="off"></textarea>
+    </section>
     <p class="private">
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L17 5V10Q17 15 10 18Q3 15 3 10V5Z"/><path d="M7 10L9 12L13 8"/></svg>
-      This page reads your file in this tab. It never uploads or saves it.
+      Files stay in this tab. Nothing uploads or saves your logs.
     </p>
     <details>
       <summary>How do I find a session?</summary>
-      <p>Search your computer for files ending in <strong>.jsonl</strong>. Include hidden folders and sort by date. Choose a single session you recognize from Codex or Claude Code.</p>
-      <p>Session logs can contain private conversations and code. Keep the file on your device. The copy button includes only token totals.</p>
+      <p>Look in <code>~/.codex/sessions</code> for Codex or <code>~/.claude/projects</code> for Claude Code. In a Mac file picker, press Command Shift G and paste the folder path. Your setup may use another location.</p>
+      <p>Sort by date. Choose one <strong>.jsonl</strong> session you recognize, then add a second file if you want to compare them.</p>
+      <p>Session logs can contain private conversations and code. Keep the file on your device. Copy totals includes only counts. A share link or Markdown also includes the app, number of readings and whether the count is partial.</p>
     </details>
     <details>
       <summary>Can I check more than one file?</summary>
+      <p>Start with one file and choose Compare a second run. Both files stay on your device. In a comparison, Replace A or Replace B swaps in a different session.</p>
       <p><a href="https://opentoken2.vercel.app/year" rel="noreferrer">Build your coding skyline →</a> Each building shows one month of Codex and Claude Code usage. Combine sessions on your device and choose what to share.</p>
     </details>
     <details>
@@ -541,6 +631,339 @@ function sessionUsage() {
         return sessionUsage
       })()
 
+      // Version 1 uses one or two groups of nine dot-separated fields in the
+// order below. Keep counts in decimal so a reviewer can check the link.
+function usageLink() {
+  const amounts = ['count', 'input', 'read', 'write', 'output', 'other', 'total']
+  const keys = ['status', 'source', ...amounts]
+  const integer = (n) => Number.isSafeInteger(n) && n >= 0 && !Object.is(n, -0)
+
+  function clean(item) {
+    if (
+      !item ||
+      typeof item !== 'object' ||
+      Array.isArray(item) ||
+      Reflect.ownKeys(item).length !== keys.length
+    )
+      return null
+    // Copy only plain data fields. Never stringify a caller's object.
+    const run = {}
+    for (const key of keys) {
+      const field = Object.getOwnPropertyDescriptor(item, key)
+      if (!field?.enumerable || !Object.hasOwn(field, 'value')) return null
+      run[key] = field.value
+    }
+    const { source, status, count, input, read, write, output, other, total } = run
+    if (!['codex', 'claude'].includes(source) || !['ok', 'partial'].includes(status)) return null
+    if (!amounts.every((key) => integer(run[key])) || !count || count > total) return null
+    if (input + read + write + output + other !== total) return null
+    // Only partial Codex readings can include tokens without a breakdown.
+    // Claude's reader retains at most 100,000 distinct replies.
+    if (source === 'codex' && write) return null
+    if (source === 'claude' && (other || count > 100000)) return null
+    if (status === 'ok' && other) return null
+    return run
+  }
+
+  function make(items) {
+    if (!Array.isArray(items) || items.length < 1 || items.length > 2) return null
+    if (Reflect.ownKeys(items).length !== items.length + 1) return null
+    const runs = []
+    const parts = ['#usage1']
+    for (let i = 0; i < items.length; i++) {
+      const run = clean(Object.getOwnPropertyDescriptor(items, i)?.value)
+      if (!run) return null
+      runs.push(run)
+      parts.push(run.source, run.status, ...amounts.map((key) => run[key]))
+    }
+    return { hash: parts.join('.'), runs }
+  }
+
+  function parse(hash) {
+    if (typeof hash !== 'string' || hash.length > 275) return null
+    const [version, ...parts] = hash.split('.')
+    if (version !== '#usage1' || (parts.length !== 9 && parts.length !== 18)) return null
+    const runs = []
+    for (let i = 0; i < parts.length; i += 9) {
+      const run = { source: parts[i], status: parts[i + 1] }
+      for (const [j, key] of amounts.entries()) {
+        const raw = parts[i + 2 + j]
+        if (!/^(?:0|[1-9][0-9]{0,15})$/.test(raw)) return null
+        run[key] = Number(raw)
+      }
+      runs.push(run)
+    }
+    return make(runs)
+  }
+
+  function markdown(items) {
+    const link = make(items)
+    if (!link) return null
+    const { hash, runs } = link
+    const row = (label, get) => '| ' + [label, ...runs.map(get)].join(' | ') + ' |'
+    const format = (n) => n.toLocaleString('en-US')
+    const table = [
+      row(
+        'Session usage',
+        (r, i) =>
+          (runs.length === 2 ? (i ? 'B · ' : 'A · ') : '') +
+          (r.source === 'codex' ? 'Codex' : 'Claude Code') +
+          (r.status === 'partial' ? ' (partial)' : ''),
+      ),
+      row('---', () => '---:'),
+      row('Readings', (r) => format(r.count)),
+      row('New input', (r) => format(r.input)),
+      row('Cache reads', (r) => format(r.read)),
+      row('Cache writes', (r) => (r.source === 'codex' ? '—' : format(r.write))),
+      row('Output', (r) => format(r.output)),
+      row('Unclassified', (r) => format(r.other)),
+      row('**Total tokens including cache reads**', (r) => '**' + format(r.total) + '**'),
+      row('Total minus known cache reads', (r) => format(r.total - r.read)),
+    ]
+    const notes = [
+      'Unverified log counts. Missing readings can lower totals. Token counts alone cannot determine cost.',
+    ]
+    if (runs.some((r) => r.status === 'partial'))
+      notes.push('A zero in a partial reading may mean missing data.')
+    if (runs.some((r) => r.source === 'codex')) notes.push('Codex reports no separate cache writes.')
+    if (runs.length === 2 && runs[0].source !== runs[1].source)
+      notes.push('Tools can count tokens differently.')
+    return [
+      table.join('\n'),
+      notes.join(' '),
+      '[Inspect these counts on OpenToken](https://opentoken2.vercel.app/check' + hash + ')',
+    ].join('\n\n')
+  }
+  return { parse, make, markdown }
+}
+
+// Render only a whitelisted usage breakdown. Keep the file picker, clipboard
+// and report independent from the link, even when replacing one shared run.
+function compareSessions(byId, labels, keys, format) {
+  const links = usageLink()
+  const home = 'https://opentoken2.vercel.app/check'
+  // One final token receipt per public run. Covered against the posted JSON.
+  const example = [
+    {
+      source: 'codex',
+      status: 'ok',
+      count: 1,
+      input: 2737,
+      read: 6784,
+      write: 0,
+      output: 12129,
+      other: 0,
+      total: 21650,
+    },
+    {
+      source: 'codex',
+      status: 'ok',
+      count: 1,
+      input: 9785,
+      read: 82124,
+      write: 0,
+      output: 6246,
+      other: 0,
+      total: 98155,
+    },
+  ]
+  const elements = [
+    'difference',
+    'pairContext',
+    'pairNote',
+    'pairRows',
+    'bars',
+    'scope',
+    'addError',
+    'sendNotice',
+  ]
+  let runs = [],
+    origin = [],
+    generation = 0
+  const app = (r) => (r.source === 'codex' ? 'Codex' : 'Claude Code')
+  const el = (tag, s) => {
+    const node = document.createElement(tag)
+    if (s != null) node.textContent = s
+    return node
+  }
+  function clearText() {
+    generation++
+    byId('shareText').value = ''
+    byId('shareText').hidden = true
+    byId('previewMd').setAttribute('aria-expanded', 'false')
+    byId('previewMd').textContent = 'Preview table'
+    byId('sendNotice').textContent = ''
+  }
+  function clear() {
+    clearText()
+    runs = []
+    origin = []
+    for (const id of elements) byId(id).replaceChildren()
+    for (const id of ['pair', 'send', 'received', 'addError']) byId(id).hidden = true
+    byId('withReads').checked = true
+  }
+  function counts(row, include) {
+    return include ? row.total : row.total - row.read
+  }
+  function difference(values) {
+    const [a, b] = values
+    if (a === b) return 'Both used ' + format(a) + ' tokens'
+    const name = a > b ? 'A' : 'B'
+    const ratio = Math.max(a, b) / Math.min(a, b)
+    if (ratio < 1.01 || ratio >= 1000 || !Number.isFinite(ratio)) {
+      const delta = Math.abs(a - b)
+      return name + ' used ' + format(delta) + (delta === 1 ? ' more token' : ' more tokens')
+    }
+    return name + ' used ' + Number(ratio.toFixed(2)) + '× as many tokens'
+  }
+  function redraw() {
+    if (runs.length !== 2) return
+    const include = byId('withReads').checked
+    const values = runs.map((row) => counts(row, include))
+    const max = Math.max(...runs.map((r) => r.total))
+    byId('difference').textContent = difference(values)
+    const alternative = difference(runs.map((r) => counts(r, !include)))
+    byId('pairContext').textContent =
+      alternative + (include ? ' after subtracting known cache reads.' : ' including cache reads.')
+    const bars = runs.map((row, i) => {
+      const bar = el('div')
+      const head = el('div')
+      const name = (i ? 'B' : 'A') + ' · ' + app(row) + (row.status === 'partial' ? ' · Partial' : '')
+      head.append(el('span', name), el('b', format(values[i])))
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('viewBox', '0 0 1000 20')
+      svg.setAttribute('preserveAspectRatio', 'none')
+      svg.setAttribute('aria-hidden', 'true')
+      const main = (1000 * (row.total - row.read)) / max
+      const cached = (1000 * row.read) / max
+      for (const [x, w, fill] of [
+        [0, main, '#1848dc'],
+        [main, include ? cached : 0, '#b5c8ff'],
+      ]) {
+        if (!w) continue
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+        for (const [k, v] of Object.entries({ x, width: w, y: 0, height: 20, fill }))
+          rect.setAttribute(k, String(v))
+        svg.append(rect)
+      }
+      const meta =
+        origin[i] === 'example'
+          ? i
+            ? 'With edits'
+            : 'One answer'
+          : origin[i] === 'shared'
+            ? 'From link'
+            : 'Local file'
+      const detail = meta + ' · ' + format(row.read) + ' cache reads'
+      bar.append(head, svg, el('p', detail))
+      return bar
+    })
+    byId('bars').replaceChildren(...bars)
+  }
+  function table() {
+    const body = byId('pairRows')
+    const rows = [
+      ...keys
+        .filter(
+          (k) =>
+            (k !== 'write' && k !== 'other') ||
+            runs.some((r) => r[k] || (k === 'write' && r.source === 'claude')),
+        )
+        .map((k) => [labels[k], (r) => (k === 'write' && r.source === 'codex' ? '—' : format(r[k]))]),
+      ['Total', (r) => format(r.total)],
+      ['Excluding reads', (r) => format(r.total - r.read)],
+      ['Readings', (r) => format(r.count)],
+    ]
+    body.replaceChildren(
+      ...rows.map(([name, show]) => {
+        const row = el('tr')
+        const header = el('th', name)
+        header.scope = 'row'
+        row.append(header, ...runs.map((r) => el('td', show(r))))
+        return row
+      }),
+    )
+  }
+  function display(values, sources) {
+    clear()
+    const data = links.make(values)
+    if (!data) return false
+    runs = data.runs
+    origin = sources.slice()
+    if (runs.length === 2) {
+      byId('start').hidden = byId('report').hidden = byId('busy').hidden = true
+      byId('pair').hidden = false
+      const note = []
+      if (origin.includes('shared')) note.push('Anyone can edit the shared numbers.')
+      if (origin.includes('example')) note.push('Each Tiny Golf example uses one final Codex reading.')
+      if (runs.some((r) => r.status === 'partial')) note.push('At least one count is incomplete.')
+      if (runs.some((r) => r.other)) note.push('Unclassified tokens stay in both totals.')
+      if (runs[0].source !== runs[1].source)
+        note.push('The two apps count tokens differently. A dash means unreported.')
+      note.push('Token counts alone don’t give a price.')
+      byId('pairNote').textContent = note.join(' ')
+      redraw()
+      table()
+      window.scrollTo(0, 0)
+      byId('difference').focus({ preventScroll: true })
+    } else {
+      byId('received').hidden = !origin.includes('shared')
+    }
+    byId('scope').textContent =
+      (runs.length === 2
+        ? 'Both runs include exact counts, even when cache reads are hidden.'
+        : 'This shares the exact counts above.') +
+      ' Anyone with the link or Markdown can read and change the counts, app and coverage. It leaves out file names, dates and prompts.'
+    byId('send').hidden = false
+    return true
+  }
+  const selected = () => runs.map((data, i) => ({ data, origin: origin[i] }))
+  function readLink(hash) {
+    if (hash === '#golf') return example.map((data) => ({ data, origin: 'example' }))
+    const data = links.parse(hash)
+    return data ? data.runs.map((data) => ({ data, origin: 'shared' })) : []
+  }
+  const reveal = (text, select) => {
+    const box = byId('shareText')
+    box.value = text
+    box.hidden = false
+    if (select) {
+      box.focus()
+      box.select()
+    }
+  }
+  async function copy(mode) {
+    clearText()
+    if (!runs.length) return
+    const current = generation
+    const markdown = mode === 'md'
+    const text = markdown ? links.markdown(runs) : home + links.make(runs).hash
+    try {
+      await navigator.clipboard.writeText(text)
+      if (current === generation)
+        byId('sendNotice').textContent = markdown ? 'Markdown copied' : 'Link copied'
+    } catch {
+      if (current !== generation) return
+      byId('sendNotice').textContent = 'Select and copy the text below.'
+      reveal(text, true)
+    }
+  }
+  byId('link').onclick = () => copy('link')
+  byId('md').onclick = () => copy('md')
+  byId('previewMd').onclick = () => {
+    const open = byId('previewMd').getAttribute('aria-expanded') === 'true'
+    clearText()
+    if (!open && runs.length) {
+      byId('previewMd').setAttribute('aria-expanded', 'true')
+      byId('previewMd').textContent = 'Hide table'
+      reveal(links.markdown(runs), false)
+    }
+  }
+  byId('withReads').onchange = redraw
+  return { readLink, display, clear, selected }
+}
+
+
       const byId = (id) => document.getElementById(id)
       const format = (n) => n.toLocaleString('en-US')
       const keys = ['read', 'input', 'write', 'output', 'other']
@@ -570,12 +993,18 @@ function sessionUsage() {
         limit: 'A line is too long or the session contains too many replies. Try a shorter session.',
         read: 'This browser couldn’t read the file. Try a local UTF-8 file in a modern browser.',
       }
+      const comparison = compareSessions(byId, labels, keys, format)
+      let previous = []
+      let slot = -1
       let revision = 0
       let activeReader = null
       let totals = ''
 
       function clear() {
         revision++
+        slot = -1
+        previous = []
+        comparison.clear()
         if (activeReader) activeReader.cancel().catch(() => {})
         activeReader = null
         totals = ''
@@ -606,7 +1035,15 @@ function sessionUsage() {
         byId('start').hidden = false
       }
 
+      function leaveLink() {
+        if (!location.hash) return
+        try {
+          history.replaceState(null, '', location.href.split('#')[0])
+        } catch { /* Some file viewers prevent URL changes. */ }
+      }
+
       function reset() {
+        leaveLink()
         clear()
         byId('choose').focus()
       }
@@ -727,20 +1164,57 @@ function sessionUsage() {
         window.scrollTo(0, 0)
       }
 
-      async function choose(files) {
-        const file = files.length === 1 ? files[0] : null
+      function render(list) {
+        byId('start').hidden = true
+        byId('busy').hidden = true
+        if (list.length === 1) show(list[0].data)
+        if (!comparison.display(list.map(row => row.data), list.map(row => row.origin)))
+          problem('invalid')
+      }
+
+      function incoming(hash) {
         clear()
+        if (!hash) return
+        const values = comparison.readLink(hash)
+        if (values.length) return render(values)
+        byId('issue').hidden = false
+        byId('issue').textContent = 'This comparison link is incomplete or invalid. Ask for a new link or choose your own file.'
+      }
+
+      function restore(error) {
+        const old = previous
+        if (!old.length) return error ? problem(error) : reset()
+        clear()
+        render(old)
+        if (error) {
+          byId('addError').hidden = false
+          byId('addError').textContent = errors[error] || errors.read
+          byId('addError').scrollIntoView({ block: 'nearest' })
+        }
+      }
+
+      async function choose(files, index = -1) {
+        const file = files.length === 1 ? files[0] : null
+        const old = index >= 0 ? comparison.selected() : []
+        leaveLink()
+        clear()
+        previous = old
         const version = revision
-        if (!file || !/\.jsonl$/i.test(file.name)) return problem('choose')
+        if (!file || !/\.jsonl$/i.test(file.name)) return restore('choose')
         byId('start').hidden = true
         byId('busy').hidden = false
         byId('announce').textContent = 'Reading locally'
         byId('cancel').focus()
         try {
           const data = await read(file, version)
-          if (version === revision) show(data)
+          if (version !== revision) return
+          if (data.status !== 'ok' && data.status !== 'partial') return restore(data.status)
+          const next = previous.slice()
+          previous = []
+          next[next.length ? index : 0] = { data, origin: 'local' }
+          render(next)
         } catch {
-          if (version === revision) problem('read')
+          if (version === revision) restore('read')
         }
       }
 
@@ -768,11 +1242,21 @@ function sessionUsage() {
         byId('save').hidden = true
         byId('offline').hidden = false
       }
-      for (const id of ['choose', 'another']) byId(id).onclick = () => byId('file').click()
-      for (const id of ['clear', 'cancel']) byId(id).onclick = reset
+      for (const [id, index] of Object.entries({choose:-1, another:-1, addRun:1, replaceA:0, replaceB:1})) {
+        byId(id).onclick = () => {
+          slot = index
+          byId('file').click()
+        }
+      }
+      for (const id of ['clear', 'pairClear', 'newPair']) byId(id).onclick = reset
+      byId('sample').onclick = () => incoming('#golf')
+      byId('cancel').onclick = () => restore()
+      byId('file').oncancel = () => { slot = -1 }
       byId('copy').onclick = copy
-      byId('file').onchange = (e) => choose(e.target.files)
+      byId('file').onchange = (e) => choose(e.target.files, slot)
       window.addEventListener('pagehide', clear)
+      window.addEventListener('hashchange', () => incoming(location.hash))
+      incoming(location.hash)
       window.addEventListener('dragover', (e) => {
         e.preventDefault()
         if (e.dataTransfer?.types.includes('Files')) document.body.classList.add('dragging')

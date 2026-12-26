@@ -1,5 +1,7 @@
 # Your year in coding tokens
 
+[Compare two Codex runs](https://opentoken2.vercel.app/check#golf) from the same Tiny Golf request or [check your own sessions](https://opentoken2.vercel.app/check). The files stay on your device.
+
 [![Example skyline. Each building represents a month of tokens.](public/year.png)](https://opentoken2.vercel.app/year)
 
 [Build your skyline](https://opentoken2.vercel.app/year) or [download the ZIP](https://github.com/monterey-ai-labs/opentoken-usage/archive/refs/heads/main.zip), unzip it and open **public/year.html** offline. No install, account or uploads.
@@ -27,13 +29,35 @@ The first command prints a private breakdown and flags incomplete estimates. The
 
 `--skyline` prints only a link for you to share. Anyone with it can see the year, whether the estimate is partial and the monthly pattern. Empty months leave gaps. Heights range from one to six floors relative to your busiest month. Color shows the share of tokens read from cache. Cream is under 25%, apricot starts at 25%, teal at 50% and indigo at 75%. The link contains no exact counts, prompts, names or file paths.
 
-## Check one session
+## Compare two coding sessions
 
 [Check one session](https://opentoken2.vercel.app/check) or [download the ZIP](https://github.com/monterey-ai-labs/opentoken-usage/archive/refs/heads/main.zip), unzip it and open **public/check.html** offline. No install, server or account.
 
 Choose a single Codex or Claude Code session ending in `.jsonl`. You can disconnect before choosing a file. The page shows new input, cache reads, cache writes when available, output and any unclassified tokens. A button copies the totals if you want to share them.
 
 The file stays in the tab. The checker makes no automatic requests and stores no copy. Session logs can contain prompts, private code and credentials. Keep the original file private, including when reporting a bug.
+
+To compare, choose **Compare a second run**. Switch off **Include cache reads** to subtract input the tool already saw. For [the Tiny Golf example](https://opentoken2.vercel.app/check#golf), 21,650 and 98,155 counted tokens become 14,866 and 16,031 after that adjustment. Each example uses one final reading from the [published runs](https://opentoken2.vercel.app/compare/checks). Choose **Replace A** or **Replace B** to bring in a different run.
+
+You can preview a Markdown table for a pull request or copy a link someone else can open and compare against. These include exact counts, even cache reads you hid, the app, the number of readings and whether any totals are partial. Only share them if you are comfortable with that. The data is in the URL fragment. Anyone can edit the numbers, so a link cannot prove what happened.
+
+### Compare sessions from a terminal
+
+With Node 22 or newer, run these commands from this checkout using one or two local Codex or Claude Code session files. Replace `A.jsonl` and `B.jsonl` with direct paths, without symbolic links. The command works offline with no package install.
+
+```sh
+node tools/receipt.mjs A.jsonl
+node tools/receipt.mjs A.jsonl B.jsonl
+```
+
+The private summary shows exact counts and the difference between runs (B minus A). Compare the total with the row that subtracts known cache reads. Cache writes and unclassified tokens stay in that row. Partial results may miss readings, and the tools can count tokens differently. Counts alone cannot tell you the price or quality of a run.
+
+To share, choose one of these options. Either prints the app, exact counts and partial status in an editable link. The Markdown table includes that link. Anyone who receives it can read those details. No prompts, IDs, filenames or paths are included. The command never uploads a file or posts anything.
+
+```sh
+node tools/receipt.mjs --link A.jsonl B.jsonl
+node tools/receipt.mjs --markdown A.jsonl B.jsonl
+```
 
 ## How the reader counts
 

@@ -17,6 +17,21 @@ if (
 let html = template.replace(marker, () =>
   parser.trim().replace('export function sessionUsage()', 'function sessionUsage()'),
 )
+const links = load('../src/usage-link.mjs')
+const pair = [
+  links.replace('export function usageLink()', 'function usageLink()'),
+  load('./check-pair.js'),
+].join('\n')
+const css = load('./check-pair.css')
+if (
+  /<\/?script|<!--|-->/i.test(pair) ||
+  /<\/?style|<!--|-->/i.test(css) ||
+  links.split('export function usageLink()').length !== 2 ||
+  template.split('/* @check-pair-code */').length !== 2 ||
+  template.split('/* @check-pair-css */').length !== 2
+)
+  throw Error('Unexpected session comparison source')
+html = html.replace('/* @check-pair-code */', () => pair).replace('/* @check-pair-css */', () => css)
 for (const tag of ['style', 'script']) {
   const blocks = html.split('<' + tag + '>')
   if (blocks.length !== 2) throw Error('Expected one inline ' + tag)
